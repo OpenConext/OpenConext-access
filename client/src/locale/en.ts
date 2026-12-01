@@ -1216,7 +1216,7 @@ const en: AppTranslation = {
             baseLevelLabel: "Base login method by your identity provider",
             baseLevelInfo: "Which login method is configured at your identity provider (e.g. Microsoft Entra)?",
             additionalAcrLabel: "Additional login methods supported by your identity provider",
-            additionalAcrInfo: "Extra login method that is enforced for this application",
+            additionalAcrInfo: "You can enable these per application (via the 'MFA' tab)",
             options: [
                 {
                     value: "urn:oasis:names:tc:SAML:2.0:ac:classes:Password",
