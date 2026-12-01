@@ -1213,10 +1213,10 @@ const nl: AppTranslation = {
         contractSectionTitle: "Gegevens overeenkomst",
         noAgreement: "Nog geen overeenkomst",
         mfa: {
-            baseLevelLabel: "Basisinlogmethode door je identity provider",
+            baseLevelLabel: "Basisinlogmethode door je identiteitsprovider",
             baseLevelInfo: "Welke inlogmethode staat ingesteld bij je identity provider (bijvoorbeeld Microsoft Entra)?",
-            additionalAcrLabel: "Aanvullende inlogmethode door je identiteitsprovider",
-            additionalAcrInfo: "Extra inlogmethode die voor deze applicatie wordt afgedwongen",
+            additionalAcrLabel: "Aanvullende inlogmethodes die je identiteitsprovider ondersteunt",
+            additionalAcrInfo: "Je kunt deze per applicatie aanzetten (via tabblad ‘MFA’)",
             options: [
                 {
                     value: "urn:oasis:names:tc:SAML:2.0:ac:classes:Password",
