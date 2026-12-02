@@ -79,9 +79,10 @@ rebase_pr() {
 
 PR_NUMBERS=("$@")
 if [[ "$REBASE" == true && ${#PR_NUMBERS[@]} -eq 0 ]]; then
+  dependabot_prs=$(gh pr list --repo "$REPO_FULL" --state open --author "app/dependabot" --limit 200 --json number --jq '.[].number')
   while IFS= read -r n; do
     [[ -n "$n" ]] && PR_NUMBERS+=("$n")
-  done < <(gh pr list --repo "$REPO_FULL" --state open --author "app/dependabot" --limit 200 --json number --jq '.[].number')
+  done <<< "$dependabot_prs"
   echo "Found ${#PR_NUMBERS[@]} open Dependabot PR(s)."
 fi
 

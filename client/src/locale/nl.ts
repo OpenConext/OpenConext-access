@@ -901,18 +901,15 @@ const nl: AppTranslation = {
         searchPlaceHolder: "Zoek een instelling",
     },
     institutionTypes: {
-        HBO: "HBO",
         MBO: "MBO",
-        Universiteiten: "Universiteit",
-        "Aan hoger onderwijs gelieerde instellingen": "Instelling rond hoger onderwijs",
-        Onderzoeksinstellingen: "Onderzoeksinstelling",
-        "Overig hoger onderwijs": "Overige",
-        STZ: "STZ-ziekenhuis",
-        UMC: "Universitair Medisch Centrum",
-        Bibliotheken: "Bibliotheek",
-        Musea: "Museum",
-        OSP: "Ondersteuningspunt",
-        "Grote technologische instituten": "Grote technologische instituten",
+        Onderzoeksinstelling: "Onderzoeksinstelling",
+        Hogeschool: "Hogeschool",
+        "Instelling rond hoger onderwijs": "Instelling rond hoger onderwijs",
+        Bibliotheek: "Library",
+        Universiteit: "University",
+        Museum: "Museum",
+        "Universitair Medisch Centrum":"University Medical Center",
+        "STZ-ziekenhuis":"STZ hospital"
     },
     applications: {
         title: "Applicaties",
@@ -1216,10 +1213,10 @@ const nl: AppTranslation = {
         contractSectionTitle: "Gegevens overeenkomst",
         noAgreement: "Nog geen overeenkomst",
         mfa: {
-            baseLevelLabel: "Basisinlogmethode door je identity provider",
+            baseLevelLabel: "Basisinlogmethode door je identiteitsprovider",
             baseLevelInfo: "Welke inlogmethode staat ingesteld bij je identity provider (bijvoorbeeld Microsoft Entra)?",
-            additionalAcrLabel: "Aanvullende inlogmethode door je identity provider",
-            additionalAcrInfo: "Extra inlogmethode die voor deze applicatie wordt afgedwongen",
+            additionalAcrLabel: "Aanvullende inlogmethodes die je identiteitsprovider ondersteunt",
+            additionalAcrInfo: "Je kunt deze per applicatie aanzetten (via tabblad ‘MFA’)",
             options: [
                 {
                     value: "urn:oasis:names:tc:SAML:2.0:ac:classes:Password",

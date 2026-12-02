@@ -901,18 +901,15 @@ const en: AppTranslation = {
         searchPlaceHolder: "Search for an institution",
     },
     institutionTypes: {
-        HBO: "HBO",
         MBO: "MBO",
-        Universiteiten: "University",
-        "Aan hoger onderwijs gelieerde instellingen": "Institution affiliated with higher education",
-        Onderzoeksinstellingen: "Research institution",
-        "Overig hoger onderwijs": "Other",
-        STZ: "STZ hospital",
-        UMC: "University Medical Center",
-        Bibliotheken: "Library",
-        Musea: "Museum",
-        OSP: "Support point",
-        "Grote technologische instituten": "Large technological institute",
+        Onderzoeksinstelling: "Research institution",
+        Hogeschool: "University of applied sciences",
+        "Instelling rond hoger onderwijs": "Institution affiliated with higher education",
+        Bibliotheek: "Library",
+        Universiteit: "University",
+        Museum: "Museum",
+        "Universitair Medisch Centrum":"University Medical Center",
+        "STZ-ziekenhuis":"STZ hospital"
     },
     applications: {
         title: "Applications",
@@ -1219,7 +1216,7 @@ const en: AppTranslation = {
             baseLevelLabel: "Base login method by your identity provider",
             baseLevelInfo: "Which login method is configured at your identity provider (e.g. Microsoft Entra)?",
             additionalAcrLabel: "Additional login methods supported by your identity provider",
-            additionalAcrInfo: "Extra login method that is enforced for this application",
+            additionalAcrInfo: "You can enable these per application (via the 'MFA' tab)",
             options: [
                 {
                     value: "urn:oasis:names:tc:SAML:2.0:ac:classes:Password",
