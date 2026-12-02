@@ -161,6 +161,13 @@ public class MailBox {
         variables.put("serviceProviderName", serviceProviderName);
         variables.put("organization", organization);
         variables.put("requester", requester);
+        variables.put("senderName", requester.getName());
+        variables.put("senderOrganization", organization.getName());
+        Object logoUrl = organization.getMetaData() != null ? organization.getMetaData().get("logoUrl") : null;
+        //Only absolute http(s) logos can be rendered by mail clients, base64 or relative ones are skipped
+        if (logoUrl instanceof String logo && logo.matches("(?i)^https?://[^\\s\"'<>]+$")) {
+            variables.put("senderLogoUrl", logo);
+        }
         variables.put("deepLink", String.format("%s%s", clientUrl, deepLink));
         if (!environment.equalsIgnoreCase("prod")) {
             variables.put("environment", environment);

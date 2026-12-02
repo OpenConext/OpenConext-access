@@ -2,13 +2,15 @@
 {{$content}}
 Hello,
 
-{{requester.name}} has requested to connect service {{serviceProviderName}} to your organization {{organization.name}}.
+{{requester.name}} is asking you to activate the application ‘{{serviceProviderName}}’ for {{organization.name}}. This allows users of {{organization.name}} to log in to this application.
 
+Request received from: {{senderName}} ({{senderOrganization}})
 {{#message}}
+
 {{{message}}}
 {{/message}}
 
-Open {{serviceProviderName}} in {{productName}}:
+Go to ‘{{serviceProviderName}}’ in {{productName}}:
 {{{deepLink}}}
 {{/content}}
 {{/layout_text.txt}}

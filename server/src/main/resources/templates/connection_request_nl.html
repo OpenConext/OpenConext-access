@@ -1,14 +1,19 @@
 {{<layout.html}}
-{{$heading}}Verzoek om koppeling{{/heading}}
+{{$heading}}Verzoek om {{serviceProviderName}} te activeren{{/heading}}
+{{$preheader}}{{requester.name}} vraagt of je {{serviceProviderName}} wilt activeren{{/preheader}}
 {{$content}}
 <p style="font-family:'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif;margin:0 0 24px 0;font-size:18px;line-height:28px;">Hallo,</p>
-<p style="font-family:'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif;margin:0 0 24px 0;font-size:18px;line-height:28px;">{{requester.name}} heeft verzocht om dienst {{serviceProviderName}} te koppelen aan jouw organisatie {{organization.name}}.</p>
+<p style="font-family:'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif;margin:0 0 24px 0;font-size:18px;line-height:28px;">{{requester.name}} vraagt of je de applicatie ‘{{serviceProviderName}}’ wilt activeren voor {{organization.name}}. Zo kunnen gebruikers van {{organization.name}} inloggen op deze applicatie.</p>
+{{<ui_sender.html}}
+{{$caption}}Verzoek ontvangen van:{{/caption}}
+{{/ui_sender.html}}
 {{<ui_quote.html}}
+{{$captionBlock}}{{/captionBlock}}
 {{/ui_quote.html}}
 {{<ui_button.html}}
 {{$width}}380{{/width}}
 {{$href}}{{deepLink}}{{/href}}
-{{$label}}Open {{serviceProviderName}} in {{productName}}{{/label}}
+{{$label}}Ga naar ‘{{serviceProviderName}}’ in {{productName}}{{/label}}
 {{$linkText}}{{deepLink}}{{/linkText}}
 {{/ui_button.html}}
 {{/content}}

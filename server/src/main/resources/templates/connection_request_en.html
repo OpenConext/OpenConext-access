@@ -1,14 +1,19 @@
 {{<layout.html}}
-{{$heading}}Connection request{{/heading}}
+{{$heading}}Request to activate {{serviceProviderName}}{{/heading}}
+{{$preheader}}{{requester.name}} is asking you to activate {{serviceProviderName}}{{/preheader}}
 {{$content}}
 <p style="font-family:'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif;margin:0 0 24px 0;font-size:18px;line-height:28px;">Hello,</p>
-<p style="font-family:'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif;margin:0 0 24px 0;font-size:18px;line-height:28px;">{{requester.name}} has requested to connect service {{serviceProviderName}} to your organization {{organization.name}}.</p>
+<p style="font-family:'Source Sans 3','Source Sans Pro',Helvetica,Arial,sans-serif;margin:0 0 24px 0;font-size:18px;line-height:28px;">{{requester.name}} is asking you to activate the application ‘{{serviceProviderName}}’ for {{organization.name}}. This allows users of {{organization.name}} to log in to this application.</p>
+{{<ui_sender.html}}
+{{$caption}}Request received from:{{/caption}}
+{{/ui_sender.html}}
 {{<ui_quote.html}}
+{{$captionBlock}}{{/captionBlock}}
 {{/ui_quote.html}}
 {{<ui_button.html}}
 {{$width}}380{{/width}}
 {{$href}}{{deepLink}}{{/href}}
-{{$label}}Open {{serviceProviderName}} in {{productName}}{{/label}}
+{{$label}}Go to ‘{{serviceProviderName}}’ in {{productName}}{{/label}}
 {{$linkText}}{{deepLink}}{{/linkText}}
 {{/ui_button.html}}
 {{/content}}

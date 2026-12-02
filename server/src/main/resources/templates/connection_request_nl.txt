@@ -2,13 +2,15 @@
 {{$content}}
 Hallo,
 
-{{requester.name}} heeft verzocht om dienst {{serviceProviderName}} te koppelen aan jouw organisatie {{organization.name}}.
+{{requester.name}} vraagt of je de applicatie ‘{{serviceProviderName}}’ wilt activeren voor {{organization.name}}. Zo kunnen gebruikers van {{organization.name}} inloggen op deze applicatie.
 
+Verzoek ontvangen van: {{senderName}} ({{senderOrganization}})
 {{#message}}
+
 {{{message}}}
 {{/message}}
 
-Open {{serviceProviderName}} in {{productName}}:
+Ga naar ‘{{serviceProviderName}}’ in {{productName}}:
 {{{deepLink}}}
 {{/content}}
 {{/layout_text.txt}}

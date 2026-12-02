@@ -190,7 +190,7 @@ email:
   from: "no-reply@surf.nl"
   contactEmail: "access@surf.nl"
   serviceDeskEmail: "help@surfconext.nl"
-  supportEmail: "support@surfconext.nl"
+  supportEmail: "support@surfaccess.nl"
   jiraErrorEmail: "jira-errors@surf.nl"
   environment: "local"
 
