@@ -16,6 +16,7 @@ import {authorities} from "../utils/Permissions.js";
 import {isEmpty, sanitize} from "../utils/Utils.js";
 import {Navigate} from "react-router";
 import {mainMenuItems} from "../utils/MenuItems.js";
+import {mergeMetricRows} from "../utils/Statistics.js";
 
 const periods = {
     year: "year",
@@ -77,24 +78,6 @@ const formatCustomLabel = (timestamp, scale) => {
         default:
             return d.toLocaleDateString("en-GB", {day: "numeric", month: "short"});
     }
-}
-
-// The stats API returns count_user_id and distinct_count_user_id as separate rows sharing the same
-// grouping key (e.g. one row per sp_entity_id for logins, another for unique users) instead of one
-// combined row per key - merge them so each entity appears exactly once with both metrics.
-const mergeMetricRows = (rows, keyField) => {
-    const merged = new Map();
-    (rows || []).forEach(row => {
-        const key = row[keyField] ?? "";
-        const existing = merged.get(key);
-        merged.set(key, existing ? {
-            ...existing,
-            ...row,
-            count_user_id: (existing.count_user_id || 0) + (row.count_user_id || 0),
-            distinct_count_user_id: (existing.distinct_count_user_id || 0) + (row.distinct_count_user_id || 0),
-        } : {...row});
-    });
-    return Array.from(merged.values());
 }
 
 const formatStatNumber = (n) => {

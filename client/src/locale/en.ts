@@ -901,18 +901,15 @@ const en: AppTranslation = {
         searchPlaceHolder: "Search for an institution",
     },
     institutionTypes: {
-        HBO: "HBO",
         MBO: "MBO",
-        Universiteiten: "University",
-        "Aan hoger onderwijs gelieerde instellingen": "Institution affiliated with higher education",
-        Onderzoeksinstellingen: "Research institution",
-        "Overig hoger onderwijs": "Other",
-        STZ: "STZ hospital",
-        UMC: "University Medical Centre",
-        Bibliotheken: "Library",
-        Musea: "Museum",
-        OSP: "Support point",
-        "Grote technologische instituten": "Large technological institute",
+        Onderzoeksinstelling: "Research institution",
+        Hogeschool: "University of applied sciences",
+        "Instelling rond hoger onderwijs": "Institution affiliated with higher education",
+        Bibliotheek: "Library",
+        Universiteit: "University",
+        Museum: "Museum",
+        "Universitair Medisch Centrum":"University Medical Center",
+        "STZ-ziekenhuis":"STZ hospital"
     },
     applications: {
         title: "Applications",
@@ -1216,10 +1213,10 @@ const en: AppTranslation = {
         contractSectionTitle: "Agreement details",
         noAgreement: "No agreement yet",
         mfa: {
-            baseLevelLabel: "Base sign-in method by your identity provider",
-            baseLevelInfo: "Which sign-in method is configured at your identity provider (e.g. Microsoft Entra)?",
-            additionalAcrLabel: "Additional sign-in methods supported by your ",
-            additionalAcrInfo: "Extra sign-in method that is enforced for this application",
+            baseLevelLabel: "Base login method by your identity provider",
+            baseLevelInfo: "Which login method is configured at your identity provider (e.g. Microsoft Entra)?",
+            additionalAcrLabel: "Additional login methods supported by your identity provider",
+            additionalAcrInfo: "You can enable these per application (via the 'MFA' tab)",
             options: [
                 {
                     value: "urn:oasis:names:tc:SAML:2.0:ac:classes:Password",
