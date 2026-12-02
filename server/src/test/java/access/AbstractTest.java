@@ -75,6 +75,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
                 "oidcng.introspect-url=http://localhost:8081/introspect",
+                "config.demo_login_only=false",
 //                "logging.level.org.hibernate.SQL=DEBUG",
 //                "logging.level.org.hibernate.type.descriptor.sql.BasicBinder=TRACE",
 //                "spring.jpa.show-sql=true",

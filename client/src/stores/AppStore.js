@@ -53,6 +53,7 @@ export const useAppStore = create(set => ({
         stats: {},
         testEnvironment: false,
         demoLoginOnly: false,
+        demoServerUrl: "",
     },
     /*
      * [{path: "/roles/4", value: role.name, menuItemName: "yourApps"}] - the menuItemName is optional, but must be

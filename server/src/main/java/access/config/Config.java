@@ -28,6 +28,7 @@ public class Config {
     private boolean authenticated;
     private boolean testEnvironment;
     private boolean demoLoginOnly;
+    private String demoServerUrl;
     private List<String> missingAttributes;
     private Map<String, Integer> stats;
     private List<Map<String, String>> identityProviders;
@@ -68,6 +69,7 @@ public class Config {
         this.jiraBrowseBaseUrl = base.jiraBrowseBaseUrl;
         this.testEnvironment = base.testEnvironment;
         this.demoLoginOnly = base.demoLoginOnly;
+        this.demoServerUrl = base.demoServerUrl;
     }
 
     public Config withAuthenticated(boolean authenticated) {

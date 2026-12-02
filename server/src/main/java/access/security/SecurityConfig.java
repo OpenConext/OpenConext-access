@@ -21,6 +21,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
@@ -103,7 +104,8 @@ public class SecurityConfig {
     SecurityFilterChain sessionSecurityFilterChain(HttpSecurity http,
                                                    UserRepository userRepository,
                                                    @Value("${institution-admin.entitlement}") String entitlement,
-                                                   @Value("${institution-admin.organization-guid-prefix}") String organizationGuidPrefix) throws Exception {
+                                                   @Value("${institution-admin.organization-guid-prefix}") String organizationGuidPrefix,
+                                                   @Value("${config.demo_login_only:false}") boolean demoLoginOnly) throws Exception {
         http
             .csrf(csrfConfigurer -> csrfConfigurer
                 .ignoringRequestMatchers(
@@ -143,6 +145,10 @@ public class SecurityConfig {
             //We need a reference to the securityContextRepository to update the authentication after an InstitutionAdmin accepts an invitation
             .securityContext(securityContextConfigurer ->
                 securityContextConfigurer.securityContextRepository(this.securityContextRepository()));
+        if (demoLoginOnly) {
+            //The login buttons are hidden in the UI, so the login flow must be blocked server side too
+            http.addFilterBefore(new DemoLoginOnlyFilter(), OAuth2AuthorizationRequestRedirectFilter.class);
+        }
         if (environment.acceptsProfiles(Profiles.of("dev"))) {
             //Thus avoiding an oauth2 login for local development
             http.addFilterBefore(new LocalDevelopmentAuthenticationFilter(), AnonymousAuthenticationFilter.class);

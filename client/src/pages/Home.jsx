@@ -16,6 +16,7 @@ import PublicStats from "./PublicStats.jsx";
 import {loginTimeFrame} from "../api/index.js";
 
 const GETTING_STARTED_SECTION_ID = "getting-started";
+const TRY_DEMO_SECTION_ID = "try-demo";
 
 export const Home = () => {
 
@@ -63,6 +64,12 @@ export const Home = () => {
         document.getElementById(GETTING_STARTED_SECTION_ID)?.scrollIntoView({behavior: "smooth"});
     };
 
+    const scrollToTryDemo = () => {
+        document.getElementById(TRY_DEMO_SECTION_ID)?.scrollIntoView({behavior: "smooth"});
+    };
+
+    const demoLogin = useEduID => login({...config, serverUrl: config.demoServerUrl}, useEduID);
+
     return (
         <div className="home-landing-container">
             <section className="hero">
@@ -92,8 +99,9 @@ export const Home = () => {
                             </div>
                         </div>
                         {demoOnly ?
-                            <Button variant="outline" onClick={() => login(config, false)}>
+                            <Button onClick={scrollToTryDemo}>
                                 <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("landing.demoOnly.heroCta"))}}/>
+                                <ArrowDownIcon aria-hidden="true"/>
                             </Button> :
                             <Button onClick={scrollToGettingStarted}>
                                 <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("landing.header.login"))}}/>
@@ -177,16 +185,16 @@ export const Home = () => {
                     </div>
                 </section>
 
-                <section className="try-demo">
+                <section className="try-demo" id={TRY_DEMO_SECTION_ID}>
                     <div className="try-demo-copy">
                         <h2>{I18n.t("landing.tryDemo.title")}</h2>
                         <p dangerouslySetInnerHTML={{__html: sanitize(I18n.t("landing.tryDemo.description"))}}/>
                     </div>
                     <div className="try-demo-actions">
-                        <Button className="try-demo-institution" onClick={() => login(config, false)}>
+                        <Button className="try-demo-institution" onClick={() => demoLogin(false)}>
                             <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("landing.gettingStarted.institutions.cta"))}}/>
                         </Button>
-                        <Button variant="secondary" className="try-demo-eduid" onClick={() => login(config, true)}>
+                        <Button variant="secondary" className="try-demo-eduid" onClick={() => demoLogin(true)}>
                             <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("landing.gettingStarted.providers.cta"))}}/>
                         </Button>
                     </div>
