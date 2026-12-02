@@ -74,6 +74,12 @@ public interface Manage {
 
     List<Map<String, Object>> identityProvidersByAllowedConnections(List<Connection> connections);
 
+    /**
+     * All saml20_idp entities where the allowedEntities contains an entry with a name equal to
+     * one of the provided entityIDs of Service Providers / Relying Parties.
+     */
+    List<Map<String, Object>> identityProvidersByAllowedEntityIds(List<String> entityIds);
+
     List<Map<String, Object>> policiesByServiceProvider(String identityProviderEntityId,
                                                         String serviceProviderEntityId);
 

@@ -308,6 +308,10 @@ export function getIdentityProviders() {
     return fetchJson(`/api/v1/manage/identity-providers`);
 }
 
+export function getIdentityProvidersActivatedBy(applicationId) {
+    return fetchJson(`/api/v1/manage/identity-providers-activated-by/${applicationId}`);
+}
+
 export function getScopes() {
     return fetchJson(`/api/v1/manage/scopes`);
 }

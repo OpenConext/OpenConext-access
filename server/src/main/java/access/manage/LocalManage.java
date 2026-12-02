@@ -307,6 +307,19 @@ public final class LocalManage implements Manage {
     }
 
     @Override
+    public List<Map<String, Object>> identityProvidersByAllowedEntityIds(List<String> entityIds) {
+        return this.allProviders.get(EntityType.saml20_idp).stream()
+                .filter(idp -> {
+                    List<Map<String, String>> allowedEntities = (List<Map<String, String>>) getData(idp)
+                            .getOrDefault("allowedEntities", List.of());
+                    return allowedEntities.stream()
+                            .map(m -> m.get("name"))
+                            .anyMatch(entityIds::contains);
+                })
+                .toList();
+    }
+
+    @Override
     public List<Map<String, Object>> policiesByServiceProvider(String identityProviderEntityId, String serviceProviderEntityId) {
         return this.allProviders.get(EntityType.policy).stream()
                 .filter(policy -> {

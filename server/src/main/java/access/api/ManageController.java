@@ -22,10 +22,12 @@ import access.manage.MetaDataFeedParser;
 import access.manage.PolicyAccessRights;
 import access.manage.PolicyDefinition;
 import access.model.Authority;
+import access.model.Application;
 import access.model.Connection;
 import access.model.EntityType;
 import access.model.Organization;
 import access.model.User;
+import access.repository.ApplicationRepository;
 import access.repository.ConnectionRepository;
 import access.repository.OrganizationRepository;
 import access.repository.UserRepository;
@@ -80,6 +82,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import static access.api.Results.createResult;
@@ -102,6 +105,7 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
     private final JiraClient jiraClient;
     private final UserRepository userRepository;
     private final ConnectionRepository connectionRepository;
+    private final ApplicationRepository applicationRepository;
     private final Config config;
     private final long maxMetadataUrlBytes;
     private final int metadataUrlConnectTimeoutMs;
@@ -116,6 +120,7 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
                             JiraClient jiraClient,
                             UserRepository userRepository,
                             ConnectionRepository connectionRepository,
+                            ApplicationRepository applicationRepository,
                             Config config,
                             AuditLogger auditLogger,
                             ChangeRequestReconciler changeRequestReconciler,
@@ -135,6 +140,7 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
         this.jiraClient = jiraClient;
         this.userRepository = userRepository;
         this.connectionRepository = connectionRepository;
+        this.applicationRepository = applicationRepository;
         this.config = config;
         this.maxMetadataUrlBytes = maxMetadataUrlBytes;
         this.metadataUrlConnectTimeoutMs = metadataUrlConnectTimeoutMs;
@@ -321,6 +327,52 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
 
         List<Map<String, Object>> providers = manage.providers(EntityType.saml20_idp);
         return ResponseEntity.ok(providers);
+    }
+
+    @Transactional(readOnly = true)
+    @GetMapping("/identity-providers-activated-by/{applicationId}")
+    public ResponseEntity<List<Map<String, Object>>> identityProvidersActivatedBy(User user,
+                                                                                  @PathVariable Long applicationId) {
+        LOG.debug("/identity-providers-activated-by for application " + applicationId + " by " + user.getEmail());
+
+        Application application = applicationRepository.findDetailsById(applicationId)
+            .orElseThrow(() -> new NotFoundException("Application not found"));
+        user = reinitializeUser(user, userRepository);
+        confirmApplicationWriteAccess(user, application);
+
+        //Connection names by the entityID of the connection, all connections of the application are used
+        Map<String, List<String>> connectionNamesByEntityId = new HashMap<>();
+        application.getConnections().forEach(connection -> {
+            String entityID = (String) connection.getMetaData().get("entityID");
+            if (StringUtils.hasText(entityID)) {
+                connectionNamesByEntityId.computeIfAbsent(entityID, k -> new ArrayList<>()).add(connection.getName());
+            }
+        });
+        List<Map<String, Object>> identityProviders = manage
+            .identityProvidersByAllowedEntityIds(new ArrayList<>(connectionNamesByEntityId.keySet()));
+
+        List<Map<String, Object>> result = identityProviders.stream().map(idp -> {
+            Map<String, Object> data = getData(idp);
+            Map<String, Object> metaDataFields = (Map<String, Object>) data.getOrDefault("metaDataFields", Map.of());
+            List<Map<String, String>> allowedEntities = (List<Map<String, String>>) data.getOrDefault("allowedEntities", List.of());
+            List<String> connectionNames = allowedEntities.stream()
+                .map(allowed -> connectionNamesByEntityId.get(allowed.get("name")))
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .distinct()
+                .toList();
+            Map<String, Object> light = new HashMap<>();
+            light.put("id", idp.get("id"));
+            light.put("entityid", data.get("entityid"));
+            light.put("name:en", metaDataFields.get("name:en"));
+            light.put("name:nl", metaDataFields.get("name:nl"));
+            light.put("logo", metaDataFields.get("logo:0:url"));
+            //publishedOn is a top-level attribute of the Manage entity
+            light.put("publishedOn", idp.getOrDefault("publishedOn", data.get("publishedOn")));
+            light.put("connections", connectionNames);
+            return light;
+        }).toList();
+        return ResponseEntity.ok(result);
     }
 
     @Transactional(readOnly = true)

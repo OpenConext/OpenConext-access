@@ -390,6 +390,19 @@ public class RemoteManage implements Manage {
     }
 
     @Override
+    public List<Map<String, Object>> identityProvidersByAllowedEntityIds(List<String> entityIds) {
+        if (entityIds.isEmpty()) {
+            return List.of();
+        }
+        Map<String, Object> query = Map.of(
+            "data.allowedEntities.name", Map.of("$in", entityIds)
+        );
+        String searchUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.saml20_idp.name());
+        List<Map<String, Object>> providers = post(searchUrl, query, List.class);
+        return providers.stream().map(this::sanitizeProvider).toList();
+    }
+
+    @Override
     public List<Map<String, Object>> policiesByServiceProvider(String identityProviderEntityId,
                                                                String serviceProviderEntityId) {
         // Build query using immutable Maps to ensure proper JSON serialization and prevent injection

@@ -4,6 +4,7 @@ import access.AbstractTest;
 import access.AccessCookieFilter;
 import access.manage.MFAType;
 import access.manage.StepUpType;
+import access.model.Application;
 import access.model.EntityType;
 import access.model.Organization;
 import access.security.InstitutionAdmin;
@@ -772,6 +773,51 @@ class ManageControllerTest extends AbstractTest {
                 .contentType(ContentType.JSON)
                 .pathParam("organizationId", organization.getId())
                 .get("/api/v1/manage/allowed-service-providers/{organizationId}")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
+    void identityProvidersActivatedBy() throws Exception {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(ADMIN_SUB);
+        Application buddyCheck = applicationRepository.findById(seedIdentifiers.get(BUDDY_CHECK)).get();
+
+        //Both connections of BuddyCheck have the same entityID, the IdP allows it
+        Map<String, Object> idp = objectMapper.readValue(
+                objectMapper.writeValueAsString(localManage.providers(EntityType.saml20_idp).getFirst()), Map.class);
+        ((List<Map<String, String>>) ((Map<String, Object>) idp.get("data")).get("allowedEntities"))
+                .add(Map.of("name", "https://engine.test.surfconext.nl"));
+        stubFor(post(urlPathMatching("/manage/api/internal/rawSearch/saml20_idp"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                        .withBody(objectMapper.writeValueAsString(List.of(idp)))
+                        .withStatus(200)));
+
+        List<Map<String, Object>> identityProviders = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParam("applicationId", buddyCheck.getId())
+                .get("/api/v1/manage/identity-providers-activated-by/{applicationId}")
+                .as(new TypeRef<>() {
+                });
+        assertEquals(1, identityProviders.size());
+        assertEquals("http://mock-idp", identityProviders.getFirst().get("entityid"));
+        List<String> connections = (List<String>) identityProviders.getFirst().get("connections");
+        assertEquals(2, connections.size());
+    }
+
+    @Test
+    void identityProvidersActivatedByForbiddenForOtherOrganization() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(GUEST_SUB);
+        Application buddyCheck = applicationRepository.findById(seedIdentifiers.get(BUDDY_CHECK)).get();
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParam("applicationId", buddyCheck.getId())
+                .get("/api/v1/manage/identity-providers-activated-by/{applicationId}")
                 .then()
                 .statusCode(HttpStatus.FORBIDDEN.value());
     }

@@ -376,6 +376,7 @@ const en: AppTranslation = {
         change_requests: "Change requests",
         contract: "Contract",
         appteam: "App team",
+        activatedBy: "Activated by",
         contractRequiredHint: {
             title: "Agreement required for publication",
             description: "Fill in all the details under My organisation.",
@@ -828,6 +829,16 @@ const en: AppTranslation = {
         resendConfirmation: "Are you sure you want to resend the invitation for {{email}}?",
         flashReminderSent: "A reminder email has been sent",
     },
+    activatedBy: {
+        title: "Activated by",
+        description: "Educational institutions that have activated a connection of this app.",
+        institution: "Institution",
+        connection: "Connection",
+        allConnections: "All connections",
+        searchPlaceHolder: "Search institution",
+        publishedOn: "Published on",
+        zeroState: "No institutions have activated a connection of this app yet.",
+    },
     appTeamManagement: {
         name: "Name & email",
         role: "{{productName}} role",
@@ -911,8 +922,8 @@ const en: AppTranslation = {
         Bibliotheek: "Library",
         Universiteit: "University",
         Museum: "Museum",
-        "Universitair Medisch Centrum":"University Medical Center",
-        "STZ-ziekenhuis":"STZ hospital"
+        "Universitair Medisch Centrum": "University Medical Center",
+        "STZ-ziekenhuis": "STZ hospital",
     },
     applications: {
         title: "Applications",

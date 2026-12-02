@@ -5,8 +5,9 @@ import {useNavigate, useParams} from "react-router";
 import {useAppStore} from "../stores/AppStore.js";
 import {ApplicationConnectionHeader} from "../components/ApplicationConnectionHeader.jsx";
 import {Overview} from "../connection/Overview.jsx";
+import {ActivatedBy} from "../connection/ActivatedBy.jsx";
 import {Connections} from "../connection/Connections.jsx";
-import {getApplicationById, getIdentityProviders, getScopes} from "../api/index.js";
+import {getApplicationById, getIdentityProviders, getIdentityProvidersActivatedBy, getScopes} from "../api/index.js";
 import {Spinner} from "@surfnet/curve-react";
 import {APPLICATION_STATUSES, CONNECTION_STATUSES, PROTOCOLS} from "../utils/Manage.js";
 import {AppInformation} from "../connection/AppInformation.jsx";
@@ -17,7 +18,7 @@ import {isEmpty} from "../utils/Utils.js";
 import {mainMenuItems} from "../utils/MenuItems.js";
 import {useShallow} from "zustand/react/shallow";
 
-const tabNames = ["overview", "application", "allConnections", "appteam"]
+const tabNames = ["overview", "application", "allConnections", "appteam", "activatedBy"]
 
 const protocolOptions = Object.values(PROTOCOLS).map(protocol => ({
     value: protocol,
@@ -41,6 +42,7 @@ export const Connection = () => {
     const [connection, setConnection] = useState(null);
     const [identityProviders, setIdentityProviders] = useState([]);
     const [scopes, setScopes] = useState([]);
+    const [activatedBy, setActivatedBy] = useState([]);
     const [loading, setLoading] = useState(true);
     const [dirty, setDirty] = useState(false);
 
@@ -74,9 +76,11 @@ export const Connection = () => {
                     ],
                     activeMenuItem: mainMenuItems.yourApps
                 });
-                Promise.all([getIdentityProviders(), getScopes()]).then(([allIdentityProviders, allScopes]) => {
+                Promise.all([getIdentityProviders(), getScopes(), getIdentityProvidersActivatedBy(applicationId)])
+                    .then(([allIdentityProviders, allScopes, activatedByIdentityProviders]) => {
                     setIdentityProviders(allIdentityProviders);
                     setScopes(allScopes);
+                    setActivatedBy(activatedByIdentityProviders);
                 });
             })
     }, [applicationId, arp]);
@@ -217,6 +221,11 @@ export const Connection = () => {
                                        protocolOptions={protocolOptions}
                                        profileOptions={profileOptions}
                                        arpInfo={arp}
+                />
+            }
+            case "activatedBy": {
+                return <ActivatedBy application={application}
+                                    identityProviders={activatedBy}
                 />
             }
             case "appteam": {

@@ -376,6 +376,7 @@ const pt: AppTranslation = {
         change_requests: "Pedido de alteração",
         contract: "Contrato",
         appteam: "Equipa da aplicação",
+        activatedBy: "Activated by TODO",
         contractRequiredHint: {
             title: "Acordo necessário para publicação",
             description: "Preencha todos os dados em A minha organização.",
@@ -828,6 +829,16 @@ const pt: AppTranslation = {
         resendConfirmation: "Tem a certeza de que quer reenviar o convite para {{email}}?",
         flashReminderSent: "A mensagem de lembrete foi enviada",
     },
+    activatedBy: {
+        title: "Activated by TODO",
+        description: "Educational institutions that have activated a connection of this app. TODO",
+        institution: "Institution TODO",
+        connection: "Connection TODO",
+        allConnections: "All connections TODO",
+        searchPlaceHolder: "Search institution TODO",
+        publishedOn: "Publicada em",
+        zeroState: "No institutions have activated a connection of this app yet. TODO",
+    },
     appTeamManagement: {
         name: "Nome / correio eletrónico",
         role: "Função no {{productName}}",
@@ -912,7 +923,7 @@ const pt: AppTranslation = {
         Universiteit: "Universidade",
         Museum: "Museu",
         "Universitair Medisch Centrum": "Centro Médico Universitário",
-        "STZ-ziekenhuis": "Hospital STZ"
+        "STZ-ziekenhuis": "Hospital STZ",
     },
     applications: {
         title: "Aplicações",
