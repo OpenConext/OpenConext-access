@@ -52,7 +52,7 @@ class IdentityProviderControllerTest extends AbstractMailTest {
                 });
 
         String htmlContent = super.mailMessage().getHtmlContent();
-        assertTrue(htmlContent.contains("has requested to connect service Storage EN to your organization ShareLogics"));
+        assertTrue(htmlContent.contains("is asking you to activate the application ‘Storage EN’ for ShareLogics"));
     }
 
     @SneakyThrows
@@ -93,7 +93,7 @@ class IdentityProviderControllerTest extends AbstractMailTest {
         //select email from users where super_user = 1
         assertEquals(List.of("david.doe@example.com", "ex.doe@eduid.nl", "mos.doe@example.com"), recipients);
         String htmlContent = messageParser.getHtmlContent();
-        assertTrue(htmlContent.contains("has requested to connect service Storage EN to your organization ShareLogics"));
+        assertTrue(htmlContent.contains("is asking you to activate the application ‘Storage EN’ for ShareLogics"));
     }
 
     @Test
