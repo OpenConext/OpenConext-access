@@ -33,11 +33,14 @@ export const ActivatedBy = ({application, identityProviders}) => {
             key: "idpLogo",
             header: "",
             nonSortable: true,
+            hideHeader: true,
             mapper: idp => <AppLogo className="idp-logo" src={idp.logo}/>
         },
         {
             key: "name",
             header: I18n.t("activatedBy.institution"),
+            //Align the header with the left edge of the table, above the logo
+            headerColSpan: 2,
             mapper: idp => <span className="idp-name">{idp.name}</span>
         },
         {

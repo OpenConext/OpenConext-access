@@ -265,8 +265,13 @@ export const Entities = ({
                         <TableHeader>
                         <TableRow>
                             {columns.map((column, i) => {
+                                if (column.hideHeader) {
+                                    //The header of a neighbouring column spans this one, see headerColSpan
+                                    return null;
+                                }
                                 const showHeader = !actions || i < 1 || column.showHeader;
                                 return <TableHead key={`th_${column.key}_${i}`}
+                                           colSpan={column.headerColSpan}
                                            className={`${column.key} ${column.class || ""} ${column.nonSortable ? "" : "sortable"} ${showHeader ? "" : "hide"}`}
                                            onClick={() => !column.nonSortable && setSortedKey(column.key)}>
                                     <span className="th-content">
