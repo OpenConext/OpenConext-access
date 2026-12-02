@@ -28,6 +28,12 @@ public interface Manage {
 
     Map<String, Object> saveProvider(Connection connection);
 
+    /**
+     * Push only the Attribute Release Policy of the connection to Manage, directly - also for production
+     * connections, where no change request is created.
+     */
+    Map<String, Object> saveAttributeReleasePolicy(Connection connection);
+
     Map<String, Object> updateProvider(Map<String, Object> provider);
 
     void deleteProvider(Connection connection);

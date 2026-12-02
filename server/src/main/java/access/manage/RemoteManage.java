@@ -138,6 +138,16 @@ public class RemoteManage implements Manage {
         return checkNoChangeResponse(responseEntity, provider);
     }
 
+    @SneakyThrows
+    @Override
+    public Map<String, Object> saveAttributeReleasePolicy(Connection connection) {
+        Map<String, Object> provider = providerByConnection(connection);
+        converter.mergeAttributeReleasePolicies(connection.getMetaData(), getData(provider));
+        ResponseEntity<Map<String, Object>> responseEntity = exchange(
+            HttpMethod.PUT, String.format("%s/manage/api/internal/metadata", url), provider);
+        return checkNoChangeResponse(responseEntity, provider);
+    }
+
     @Override
     public Map<String, Object> updateProvider(Map<String, Object> provider) {
         return internalSaveProvider(provider);

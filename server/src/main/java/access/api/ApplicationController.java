@@ -12,6 +12,7 @@ import access.manage.ManageData;
 import access.model.Application;
 import access.model.ApplicationMembership;
 import access.model.ApplicationStatus;
+import access.model.ApplicationType;
 import access.model.Authority;
 import access.model.Connection;
 import access.model.ConnectionStatus;
@@ -309,6 +310,9 @@ public class ApplicationController implements UserAccessRights {
 
         //If the metadata has changed, we must propagate this to manage
         boolean metaDataHasChanged = !application.getMetaData().equals(applicationData.getMetaData());
+        //A content service must receive as little personal data as possible
+        boolean switchedToContent = ApplicationType.APP.equals(application.getType()) &&
+            ApplicationType.CONTENT.equals(applicationData.getType());
         //However, we first need to merge the data; otherwise the outdated application metadata is used
         application.merge(applicationData);
         //Upload base64 encoded image to s3 storage if the logo has changed
@@ -329,6 +333,19 @@ public class ApplicationController implements UserAccessRights {
                 });
         } else {
             Hibernate.initialize(application.getConnections());
+        }
+        if (switchedToContent) {
+            //Deliberately no change request, also not for production connections
+            application.getConnections().stream()
+                .filter(connection -> !EntityType.oauth20_rs.equals(connection.getProtocol()))
+                .forEach(connection -> {
+                    connection.getMetaData().put("arp", pseudonymizedArp());
+                    if (StringUtils.hasText(connection.getManageIdentifier())) {
+                        Map<String, Object> provider = manage.saveAttributeReleasePolicy(connection);
+                        connection.updateRemoteManageData(provider);
+                    }
+                    connectionRepository.save(connection);
+                });
         }
         applicationRepository.save(application);
         //The user saves the application at every step of the information wizard, only the save that completes the
@@ -504,6 +521,29 @@ public class ApplicationController implements UserAccessRights {
         application.setCreatedBy(user.getName());
         application.setStatus(ApplicationStatus.COMPLETE);
         return applicationRepository.save(application);
+    }
+
+    private Map<String, Object> pseudonymizedArp() {
+        List<Map<String, Object>> profiles = (List<Map<String, Object>>) this.arpInfo.get("profiles");
+        List<String> profileAttributes = (List<String>) profiles.stream()
+            .filter(profile -> "pseudonymized".equals(profile.get("name")))
+            .findFirst()
+            .orElseThrow()
+            .get("attributes");
+        List<Map<String, Object>> attributes = (List<Map<String, Object>>) this.arpInfo.get("attributes");
+        Map<String, Object> arpAttributes = new HashMap<>();
+        attributes.stream()
+            .filter(attr -> profileAttributes.contains((String) attr.get("name")))
+            .forEach(attr -> arpAttributes.put((String) attr.get("urn"), List.of(new HashMap<>(Map.of(
+                "source", attr.getOrDefault("overrideSource", "idp"),
+                "value", "*",
+                "motivation", "Default for profile")))));
+        Map<String, Object> arp = new HashMap<>();
+        arp.put("attributes", arpAttributes);
+        arp.put("profile", "pseudonymized");
+        arp.put("motivation", "");
+        arp.put("enabled", true);
+        return arp;
     }
 
     private String arpProfileName(Map<String, Object> arp) {

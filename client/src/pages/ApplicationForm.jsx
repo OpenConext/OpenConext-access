@@ -10,6 +10,7 @@ import {applicationNameExists, getApplicationById, newApplication, updateApplica
 import {mainMenuItems} from "../utils/MenuItems.js";
 import {useShallow} from "zustand/react/shallow";
 import ErrorIndicator from "../components/ErrorIndicator.jsx";
+import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
 
 export const ApplicationForm = () => {
 
@@ -27,6 +28,8 @@ export const ApplicationForm = () => {
     const [loading, setLoading] = useState(!isNew);
     const [application, setApplication] = useState({type: "APP", target: "SURF"});
     const [originalName, setOriginalName] = useState();
+    const [originalType, setOriginalType] = useState();
+    const [confirmation, setConfirmation] = useState({open: false});
     const [duplicateApplicationName, setDuplicateApplicationName] = useState(false);
 
     useEffect(() => {
@@ -42,6 +45,7 @@ export const ApplicationForm = () => {
                 .then(res => {
                     setApplication(res);
                     setOriginalName(res.name);
+                    setOriginalType(res.type);
                     setLoading(false)
                     searchRef.current && searchRef.current.focus();
                 })
@@ -71,7 +75,13 @@ export const ApplicationForm = () => {
         }
     };
 
-    const doSaveApplication = () => {
+    const doSaveApplication = (confirmed = false) => {
+        //Switching an existing application to a content service changes the ARP of all connections server-side
+        if (!isNew && !confirmed && originalType !== "CONTENT" && application.type === "CONTENT") {
+            setConfirmation({open: true});
+            return;
+        }
+        setConfirmation({open: false});
         const promise = isNew ? newApplication : updateApplication;
         application.organization = {id: currentOrganization.id}
         promise(application)
@@ -83,6 +93,11 @@ export const ApplicationForm = () => {
 
     return (
         <div className="application-form-container">
+            {confirmation.open && <ConfirmationDialog confirm={() => doSaveApplication(true)}
+                                                      cancel={() => setConfirmation({open: false})}
+                                                      confirmationTxt={I18n.t("application.contentSwitchConfirm")}
+                                                      confirmationHeader={I18n.t("application.contentSwitchTitle")}
+                                                      question={I18n.t("application.contentSwitchConfirmation")}/>}
             <div className="application-form">
                 <h2 className="text-[length:var(--text-xl-font-size)]">{I18n.t(`application.${isNew ? "new" : "edit"}`, {name: application.name})}</h2>
                 {isNew && <p className="application-form-subtitle">{I18n.t("application.newSubtitle")}</p>}
@@ -130,7 +145,7 @@ export const ApplicationForm = () => {
                             variant="outline">
                         <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("forms.cancel"))}}/>
                     </Button>
-                    <Button onClick={() => doSaveApplication()}
+                    <Button onClick={() => doSaveApplication(false)}
                             disabled={isEmpty(application.name) || duplicateApplicationName}>
                         <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("forms.submit"))}}/>
                     </Button>

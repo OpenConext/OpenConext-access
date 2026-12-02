@@ -140,6 +140,14 @@ public final class LocalManage implements Manage {
     }
 
     @Override
+    public Map<String, Object> saveAttributeReleasePolicy(Connection connection) {
+        Map<String, Object> provider = providerByConnection(connection);
+        Map<String, Object> data = (Map<String, Object>) provider.get("data");
+        data.put("arp", connection.getMetaData().get("arp"));
+        return provider;
+    }
+
+    @Override
     public Map<String, Object> updateProvider(Map<String, Object> provider) {
         return provider;
     }
