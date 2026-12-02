@@ -11,14 +11,14 @@
         margin: 0;
     }
 
-    td.idpLogo {
-        width: 40px;
-        padding: 12px;
-        box-sizing: content-box;
+    .idp {
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
 
     .idp-logo {
-        display: block;
+        flex-shrink: 0;
         width: 40px;
         height: 40px;
         object-fit: contain;

@@ -30,18 +30,13 @@ export const ActivatedBy = ({application, identityProviders}) => {
 
     const columns = [
         {
-            key: "idpLogo",
-            header: "",
-            nonSortable: true,
-            hideHeader: true,
-            mapper: idp => <AppLogo className="idp-logo" src={idp.logo}/>
-        },
-        {
             key: "name",
             header: I18n.t("activatedBy.institution"),
-            //Align the header with the left edge of the table, above the logo
-            headerColSpan: 2,
-            mapper: idp => <span className="idp-name">{idp.name}</span>
+            //The logo and name share one cell, so the header is aligned with the left edge of the table
+            mapper: idp => <div className="idp">
+                <AppLogo className="idp-logo" src={idp.logo}/>
+                <span className="idp-name">{idp.name}</span>
+            </div>
         },
         {
             key: "connectionNames",
