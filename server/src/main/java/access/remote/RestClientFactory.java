@@ -8,33 +8,38 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.core5.util.Timeout;
-import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.client.support.BasicAuthenticationInterceptor;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.DefaultResponseErrorHandler;
-import org.springframework.web.client.ResponseErrorHandler;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class RestTemplateFactory {
+public class RestClientFactory {
 
-    private RestTemplateFactory() {
+    private RestClientFactory() {
     }
 
-    public static RestTemplate buildRestTemplate(String bearerToken) {
-        return buildRestTemplate(new DefaultResponseErrorHandler(), null, null, bearerToken);
+    public static RestClient buildRestClient(String bearerToken) {
+        return buildRestClient(null, null, null, bearerToken);
     }
 
-    public static RestTemplate buildRestTemplate(String user, String password) {
-        return buildRestTemplate(new DefaultResponseErrorHandler(), user, password, null);
+    public static RestClient buildRestClient(String user, String password) {
+        return buildRestClient(null, user, password, null);
     }
 
-    public static RestTemplate buildRestTemplate(ResponseErrorHandler resilientErrorHandler, String user, String password, String bearerToken) {
+    /**
+     * @param errorHandler optional handler for 4xx / 5xx responses. When null the RestClient default is used,
+     *                     which throws a RestClientResponseException subclass
+     */
+    public static RestClient buildRestClient(RestClient.ResponseSpec.ErrorHandler errorHandler,
+                                             String user,
+                                             String password,
+                                             String bearerToken) {
         PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager();
         // Configure connection timeout on the connection manager
         ConnectionConfig connectionConfig = ConnectionConfig.custom()
@@ -57,7 +62,6 @@ public class RestTemplateFactory {
         HttpComponentsClientHttpRequestFactory requestFactory =
                 new HttpComponentsClientHttpRequestFactory(httpClient);
 
-        RestTemplateBuilder builder = new RestTemplateBuilder();
         List<ClientHttpRequestInterceptor> interceptors = new ArrayList<>();
         interceptors.add(new JSONHeaderInterceptor());
         if (StringUtils.hasText(password)) {
@@ -65,11 +69,13 @@ public class RestTemplateFactory {
         } else if (StringUtils.hasText(bearerToken)) {
             interceptors.add(new BearerTokenInterceptor(bearerToken));
         }
-        return builder
-                .requestFactory(() -> new BufferingClientHttpRequestFactory(requestFactory))
-                .additionalInterceptors(interceptors)
-                .errorHandler(resilientErrorHandler)
-                .build();
+        RestClient.Builder builder = RestClient.builder()
+                .requestFactory(new BufferingClientHttpRequestFactory(requestFactory))
+                .requestInterceptors(list -> list.addAll(interceptors));
+        if (errorHandler != null) {
+            builder.defaultStatusHandler(HttpStatusCode::isError, errorHandler);
+        }
+        return builder.build();
     }
 
 }

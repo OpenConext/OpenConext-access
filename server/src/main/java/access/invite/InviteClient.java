@@ -1,10 +1,10 @@
 package access.invite;
 
-import access.remote.RestTemplateFactory;
+import access.remote.RestClientFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
@@ -14,7 +14,7 @@ public class InviteClient {
 
     private final boolean enabled;
     private final String url;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
 
     public InviteClient(@Value("${invite.enabled}") boolean enabled,
                         @Value("${invite.url}") String url,
@@ -22,7 +22,7 @@ public class InviteClient {
                         @Value("${invite.password}") String password) {
         this.enabled = enabled;
         this.url = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
-        this.restTemplate = RestTemplateFactory.buildRestTemplate(user, password);
+        this.restClient = RestClientFactory.buildRestClient(user, password);
     }
 
     @SuppressWarnings("unchecked")
@@ -31,11 +31,11 @@ public class InviteClient {
         if (!enabled) {
             return List.of();
         }
-        return restTemplate.getForObject(
-            url + "/api/external/v1/internal/invite/roles/{organizationGUID}/{applicationManageId}",
-            List.class,
-            organizationGUID,
-            applicationManageId);
+        return restClient.get()
+            .uri(url + "/api/external/v1/internal/invite/roles/{organizationGUID}/{applicationManageId}",
+                organizationGUID, applicationManageId)
+            .retrieve()
+            .body(List.class);
     }
 
     @SuppressWarnings("unchecked")
@@ -43,17 +43,19 @@ public class InviteClient {
         if (!enabled) {
             return List.of();
         }
-        return restTemplate.getForObject(
-            url + "/api/external/v1/internal/invite/roles-summary/" + organizationGUID, List.class);
+        return restClient.get()
+            .uri(url + "/api/external/v1/internal/invite/roles-summary/" + organizationGUID)
+            .retrieve()
+            .body(List.class);
     }
 
     public List<Map<String, Object>> rolesPerUser(String sub) {
         if (!enabled) {
             return List.of();
         }
-        return restTemplate.getForObject(
-            url + "/api/external/v1/internal/invite/roles-mine/{sub}",
-            List.class,
-            sub);
+        return restClient.get()
+            .uri(url + "/api/external/v1/internal/invite/roles-mine/{sub}", sub)
+            .retrieve()
+            .body(List.class);
     }
 }

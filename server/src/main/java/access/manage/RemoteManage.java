@@ -7,7 +7,7 @@ import access.model.EntityType;
 import access.model.Organization;
 import access.model.State;
 import access.model.User;
-import access.remote.RestTemplateFactory;
+import access.remote.RestClientFactory;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
@@ -15,13 +15,11 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.ResponseErrorHandler;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
 import java.net.URI;
@@ -41,7 +39,7 @@ public class RemoteManage implements Manage {
     private static final ParameterizedTypeReference<Map<String, Object>> PARAMETERIZED_TYPE_REFERENCE = new ParameterizedTypeReference<>() {
     };
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final String url;
     private final Map<String, Object> queries;
     private final ConnectionProviderConverter converter;
@@ -56,8 +54,8 @@ public class RemoteManage implements Manage {
         this.queries = objectMapper.readValue(new ClassPathResource("/manage/query_templates.json").getInputStream(), new TypeReference<>() {
         });
         this.config = config;
-        ResponseErrorHandler resilientErrorHandler = new ResilientErrorHandler(objectMapper);
-        this.restTemplate = RestTemplateFactory.buildRestTemplate(resilientErrorHandler, authorization.user(), authorization.password(), null);
+        this.restClient = RestClientFactory.buildRestClient(new ResilientErrorHandler(objectMapper),
+            authorization.user(), authorization.password(), null);
     }
 
     @Override
@@ -80,7 +78,7 @@ public class RemoteManage implements Manage {
 
     private Map<String, Object> providerDetails(EntityType protocol, String manageIdentifier) {
         String queryUrl = String.format("%s/manage/api/internal/metadata/%s/%s", url, protocol.name(), manageIdentifier);
-        ResponseEntity<Map> responseEntity = restTemplate.getForEntity(queryUrl, Map.class);
+        ResponseEntity<Map> responseEntity = restClient.get().uri(queryUrl).retrieve().toEntity(Map.class);
         if (responseEntity.getStatusCode().equals(HttpStatus.OK)) {
             return sanitizeProvider(responseEntity.getBody());
         }
@@ -135,8 +133,8 @@ public class RemoteManage implements Manage {
             }
         }
         HttpMethod httpMethod = StringUtils.hasText(connection.getManageIdentifier()) ? HttpMethod.PUT : HttpMethod.POST;
-        ResponseEntity<Map<String, Object>> responseEntity = restTemplate.exchange(String.format("%s/manage/api/internal/metadata", url),
-            httpMethod, new HttpEntity<>(provider), PARAMETERIZED_TYPE_REFERENCE);
+        ResponseEntity<Map<String, Object>> responseEntity = exchange(
+            httpMethod, String.format("%s/manage/api/internal/metadata", url), provider);
         return checkNoChangeResponse(responseEntity, provider);
     }
 
@@ -146,8 +144,8 @@ public class RemoteManage implements Manage {
     }
 
     private Map<String, Object> internalSaveProvider(Map<String, Object> provider) {
-        ResponseEntity<Map<String, Object>> responseEntity = restTemplate.exchange(String.format("%s/manage/api/internal/metadata", url),
-            HttpMethod.PUT, new HttpEntity<>(provider), PARAMETERIZED_TYPE_REFERENCE);
+        ResponseEntity<Map<String, Object>> responseEntity = exchange(
+            HttpMethod.PUT, String.format("%s/manage/api/internal/metadata", url), provider);
         return checkNoChangeResponse(responseEntity, provider);
     }
 
@@ -157,19 +155,19 @@ public class RemoteManage implements Manage {
             url,
             connection.getProtocol(),
             connection.getManageIdentifier());
-        restTemplate.exchange(URI.create(deleteUrl), HttpMethod.DELETE, null, Void.class);
+        restClient.delete().uri(URI.create(deleteUrl)).retrieve().toBodilessEntity();
     }
 
     @Override
     public void rejectChangeRequest(ChangeRequest changeRequest) {
         String rejectUrl = String.format("%s/manage/api/internal/change-requests/reject", url);
-        restTemplate.put(URI.create(rejectUrl), changeRequest);
+        restClient.put().uri(URI.create(rejectUrl)).body(changeRequest).retrieve().toBodilessEntity();
     }
 
     @Override
     public List<Map<String, Object>> uniqueEntityId(EntityType entityType, String entityID) {
         String queryUrl = String.format("%s/manage/api/internal/uniqueEntityId/%s", url, entityType.name());
-        return restTemplate.postForEntity(queryUrl, Map.of("entityid", entityID), List.class).getBody();
+        return post(queryUrl, Map.of("entityid", entityID), List.class);
     }
 
     @Override
@@ -184,9 +182,7 @@ public class RemoteManage implements Manage {
 
     private Map<String, Object> doSaveChangeRequest(ChangeRequest changeRequest, HttpMethod method) {
         String changeRequestUrl = String.format("%s/manage/api/internal/change-requests", url);
-        HttpEntity<ChangeRequest> requestEntity = new HttpEntity<>(changeRequest);
-        ResponseEntity<Map<String, Object>> responseEntity = restTemplate.exchange(changeRequestUrl, method, requestEntity,
-            PARAMETERIZED_TYPE_REFERENCE);
+        ResponseEntity<Map<String, Object>> responseEntity = exchange(method, changeRequestUrl, changeRequest);
         return responseEntity.getBody();
     }
 
@@ -196,7 +192,7 @@ public class RemoteManage implements Manage {
             url,
             connection.getProtocol().name(),
             connection.getManageIdentifier());
-        return restTemplate.getForEntity(changeRequestUrl, List.class).getBody();
+        return get(changeRequestUrl, List.class);
     }
 
     @Override
@@ -205,7 +201,7 @@ public class RemoteManage implements Manage {
             url,
             EntityType.saml20_idp.name(),
             identityProvider.get("id"));
-        return restTemplate.getForEntity(changeRequestUrl, List.class).getBody();
+        return get(changeRequestUrl, List.class);
     }
 
     @Override
@@ -235,9 +231,7 @@ public class RemoteManage implements Manage {
         String searchUrl = String.format("%s/manage/api/internal/search/%s",
             url,
             EntityType.saml20_idp.name());
-        List<Map<String, Object>> identityProviders = restTemplate.postForObject(
-            searchUrl,
-            baseQuery, List.class);
+        List<Map<String, Object>> identityProviders = post(searchUrl, baseQuery, List.class);
         if (identityProviders.isEmpty()) {
             throw new NotFoundException("No identityProviders found for entityID: " + entityID);
         }
@@ -253,9 +247,7 @@ public class RemoteManage implements Manage {
         String searchUrl = String.format("%s/manage/api/internal/search/%s",
             url,
             entityType.name());
-        List<Map<String, Object>> serviceProviders = restTemplate.postForObject(
-            searchUrl,
-            baseQuery, List.class);
+        List<Map<String, Object>> serviceProviders = post(searchUrl, baseQuery, List.class);
         if (serviceProviders.isEmpty()) {
             throw new NotFoundException("No serviceProviders found for entityID: " + entityID);
         }
@@ -273,10 +265,7 @@ public class RemoteManage implements Manage {
                 String searchUrl = String.format("%s/manage/api/internal/search/%s",
                     url,
                     entityType.name());
-                List<Map<String, Object>> providers = restTemplate.postForObject(
-                    searchUrl,
-                    baseQuery,
-                    List.class);
+                List<Map<String, Object>> providers = post(searchUrl, baseQuery, List.class);
                 return providers.stream();
             }).toList();
     }
@@ -292,7 +281,7 @@ public class RemoteManage implements Manage {
         String searchUrl = String.format("%s/manage/api/internal/search/%s",
             url,
             EntityType.oidc10_rp.name());
-        List<Map<String, Object>> providers = restTemplate.postForObject(searchUrl, baseQuery, List.class);
+        List<Map<String, Object>> providers = post(searchUrl, baseQuery, List.class);
         return providers.stream().map(this::sanitizeProvider).toList();
     }
 
@@ -306,7 +295,7 @@ public class RemoteManage implements Manage {
             "data.allowedResourceServers.name", resourceServerEntityId
         );
         String searchUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.oidc10_rp.name());
-        List<Map<String, Object>> providers = restTemplate.postForObject(searchUrl, query, List.class);
+        List<Map<String, Object>> providers = post(searchUrl, query, List.class);
         return providers.stream().map(this::sanitizeProvider).toList();
     }
 
@@ -320,7 +309,7 @@ public class RemoteManage implements Manage {
         String searchUrl = String.format("%s/manage/api/internal/search/%s",
             url,
             EntityType.saml20_idp.name());
-        List results = restTemplate.postForObject(searchUrl, baseQuery, List.class);
+        List results = post(searchUrl, baseQuery, List.class);
         return results;
     }
 
@@ -337,7 +326,7 @@ public class RemoteManage implements Manage {
         String searchUrl = String.format("%s/manage/api/internal/search/%s",
             url,
             EntityType.saml20_idp.name());
-        return restTemplate.postForObject(searchUrl, baseQuery, List.class);
+        return post(searchUrl, baseQuery, List.class);
     }
 
     @Override
@@ -356,10 +345,10 @@ public class RemoteManage implements Manage {
 
 
         String spUrl = String.format("%s/manage/api/internal/search/%s", url, EntityType.saml20_sp.name());
-        List<Map<String, Object>> serviceProviders = restTemplate.postForObject(spUrl, baseQuery, List.class);
+        List<Map<String, Object>> serviceProviders = post(spUrl, baseQuery, List.class);
 
         String rpUrl = String.format("%s/manage/api/internal/search/%s", url, EntityType.oidc10_rp.name());
-        List<Map<String, Object>> relyingParties = restTemplate.postForObject(rpUrl, baseQuery, List.class);
+        List<Map<String, Object>> relyingParties = post(rpUrl, baseQuery, List.class);
 
         serviceProviders.addAll(relyingParties);
         return serviceProviders;
@@ -370,7 +359,7 @@ public class RemoteManage implements Manage {
         LOG.debug("stats");
 
         String statsUrl = String.format("%s/manage/api/internal/stats", url);
-        return restTemplate.getForEntity(statsUrl, Map.class).getBody();
+        return get(statsUrl, Map.class);
     }
 
     @Override
@@ -387,7 +376,7 @@ public class RemoteManage implements Manage {
             return List.of();
         }
         String deleteConsequencesUrl = String.format("%s/manage/api/internal/delete-consequences", url);
-        return restTemplate.postForEntity(URI.create(deleteConsequencesUrl), body, List.class).getBody();
+        return post(URI.create(deleteConsequencesUrl), body, List.class);
     }
 
     @Override
@@ -412,7 +401,7 @@ public class RemoteManage implements Manage {
             )
         );
         String policyUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.policy);
-        return restTemplate.postForEntity(policyUrl, query, List.class).getBody();
+        return post(policyUrl, query, List.class);
     }
 
     @Override
@@ -424,7 +413,7 @@ public class RemoteManage implements Manage {
             "data.serviceProviderIds.name", Map.of("$in", serviceProviderEntityIds)
         );
         String policyUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.policy);
-        return restTemplate.postForEntity(policyUrl, query, List.class).getBody();
+        return post(policyUrl, query, List.class);
     }
 
     @Override
@@ -433,39 +422,39 @@ public class RemoteManage implements Manage {
             "data.identityProviderIds.name", identityProviderEntityId
         );
         String policyUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.policy);
-        return restTemplate.postForEntity(policyUrl, query, List.class).getBody();
+        return post(policyUrl, query, List.class);
     }
 
     @Override
     public Map<String, Object> createPolicy(Map<String, Object> policy) {
         String policyUrl = String.format("%s/manage/api/internal/metadata", url);
-        return restTemplate.postForEntity(policyUrl, policy, Map.class).getBody();
+        return post(policyUrl, policy, Map.class);
     }
 
     @Override
     public Map<String, Object> updatePolicy(Map<String, Object> policy) {
         String policyUrl = String.format("%s/manage/api/internal/metadata", url);
-        ResponseEntity<Map<String, Object>> responseEntity = restTemplate.exchange(policyUrl, HttpMethod.PUT, new HttpEntity<>(policy), PARAMETERIZED_TYPE_REFERENCE);
+        ResponseEntity<Map<String, Object>> responseEntity = exchange(HttpMethod.PUT, policyUrl, policy);
         return checkNoChangeResponse(responseEntity, policy);
     }
 
     @Override
     public List<Map<String, Object>> uniquePolicyName(Map<String, Object> properties) {
         String policyUrl = String.format("%s/manage/api/internal/uniquePolicyName/policy", url);
-        return restTemplate.exchange(policyUrl, HttpMethod.POST, new HttpEntity<>(properties), List.class).getBody();
+        return post(policyUrl, properties, List.class);
     }
 
     @Override
     public List<Map<String, Object>> allowedAttributes() {
         String attributesUrl = String.format("%s/manage/api/internal/protected/allowed-attributes", url);
-        return restTemplate.getForObject(attributesUrl, List.class);
+        return get(attributesUrl, List.class);
     }
 
     @Override
     public void deletePolicy(Map<String, Object> policy) {
         String policyUrl = String.format("%s/manage/api/internal/metadata/%s/%s",
             url, EntityType.policy.name(), policy.get("id"));
-        restTemplate.delete(policyUrl);
+        restClient.delete().uri(policyUrl).retrieve().toBodilessEntity();
     }
 
     @Override
@@ -474,7 +463,7 @@ public class RemoteManage implements Manage {
             url,
             type.name(),
             URLEncoder.encode(query, Charset.defaultCharset()));
-        return restTemplate.getForObject(autocompleteUrl, Map.class);
+        return get(autocompleteUrl, Map.class);
     }
 
     @Override
@@ -486,8 +475,8 @@ public class RemoteManage implements Manage {
         bodyMap.put("spType", (String) serviceProvider.get("type"));
         bodyMap.put("user", user.getName());
         bodyMap.put("userUrn", user.getSub());
-        //Fire and forget. An exception will be thrown by the restTemplate if the return is not 20X
-        restTemplate.put(connectUrl, bodyMap);
+        //Fire and forget. An exception will be thrown by the restClient if the return is not 20X
+        restClient.put().uri(connectUrl).body(bodyMap).retrieve().toBodilessEntity();
     }
 
     @Override
@@ -511,13 +500,29 @@ public class RemoteManage implements Manage {
     @Override
     public List<Map<String, Object>> allScopes() {
         String scopesUrl = String.format("%s/manage/api/internal/scopes", this.url);
-        return restTemplate.getForObject(scopesUrl, List.class);
+        return get(scopesUrl, List.class);
+    }
+
+    private <T> T get(String uri, Class<T> type) {
+        return restClient.get().uri(uri).retrieve().body(type);
+    }
+
+    private <T> T post(String uri, Object body, Class<T> type) {
+        return restClient.post().uri(uri).body(body).retrieve().body(type);
+    }
+
+    private <T> T post(URI uri, Object body, Class<T> type) {
+        return restClient.post().uri(uri).body(body).retrieve().body(type);
+    }
+
+    private ResponseEntity<Map<String, Object>> exchange(HttpMethod method, String uri, Object body) {
+        return restClient.method(method).uri(uri).body(body).retrieve().toEntity(PARAMETERIZED_TYPE_REFERENCE);
     }
 
     private List<Map<String, Object>> getRemoteMetaData(String type, boolean allAttributes) {
         Map<String, Object> baseQuery = getBaseQuery(allAttributes);
         String searchUrl = String.format("%s/manage/api/internal/search/%s", url, type);
-        return restTemplate.postForObject(searchUrl, baseQuery, List.class);
+        return post(searchUrl, baseQuery, List.class);
     }
 
     private Map<String, Object> getBaseQuery(boolean allAttributes) {

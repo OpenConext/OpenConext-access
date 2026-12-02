@@ -5,7 +5,7 @@ import access.exception.InvalidInputException;
 import access.exception.JiraUnavailableException;
 import access.mail.MailBox;
 import access.model.EntityType;
-import access.remote.RestTemplateFactory;
+import access.remote.RestClientFactory;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableMap;
@@ -14,13 +14,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -48,8 +45,8 @@ public class JiraClient {
     private final Map<String, Map<String, Map<String, String>>> mappings;
     private final String issueType;
     private final String issueTypeQTC;
-    private RestTemplate restTemplate;
-    private RestTemplate restTemplateQTC;
+    private RestClient restClient;
+    private RestClient restClientQTC;
 
     @SneakyThrows
     @SuppressWarnings("unchcked")
@@ -62,8 +59,8 @@ public class JiraClient {
         this.issueType = this.resolveIssueType("change");
         this.issueTypeQTC = this.resolveIssueType("qtc");
         if (jiraConfig.isEnabled()) {
-            this.restTemplate = RestTemplateFactory.buildRestTemplate(jiraConfig.getApiKey());
-            this.restTemplateQTC = RestTemplateFactory.buildRestTemplate(jiraConfig.getApiKeyQtc());
+            this.restClient = RestClientFactory.buildRestClient(jiraConfig.getApiKey());
+            this.restClientQTC = RestClientFactory.buildRestClient(jiraConfig.getApiKeyQtc());
         }
     }
 
@@ -138,7 +135,7 @@ public class JiraClient {
         String url = jiraConfig.getBaseUrl() + "/issue";
         try {
 
-            Map<String, String> result = (isQtc ? restTemplateQTC : restTemplate).postForObject(url, jiraIssue, Map.class);
+            Map<String, String> result = (isQtc ? restClientQTC : restClient).post().uri(url).body(jiraIssue).retrieve().body(Map.class);
 
             LOG.info("Response {} from JIRA", result);
 
@@ -185,13 +182,11 @@ public class JiraClient {
         }
         String commentUrl = jiraConfig.getBaseUrl() + "/issue/" + jiraKey + "/comment";
         Map<String, String> body = Map.of("body", comment);
-        HttpEntity<Object> commentRequestEntity = new HttpEntity<>(body);
 
         LOG.info("Sending JSON {} to JIRA", body);
 
         try {
-            ResponseEntity<Map> responseEntity = restTemplate.exchange(commentUrl, HttpMethod.POST, commentRequestEntity, Map.class);
-            Map responseBody = responseEntity.getBody();
+            Map responseBody = restClient.post().uri(commentUrl).body(body).retrieve().body(Map.class);
 
             LOG.info("Response {} from JIRA", responseBody);
 

@@ -68,8 +68,11 @@ public class SwaggerOpenIdConfig {
         //A plain @Bean ForwardedHeaderFilter would run after Spring Security's filter chain,
         //so oauth2Login redirects would be built with the backend's raw (http) scheme instead
         //of the proxy's forwarded (https) one. HIGHEST_PRECEDENCE keeps it in front.
+        //Explicitly use the X-Forwarded-* headers (not the standard Forwarded header), as the proxy sets those
+        ForwardedHeaderFilter forwardedHeaderFilter = new ForwardedHeaderFilter(false);
+        forwardedHeaderFilter.setUseForwardedPrefix(true);
         FilterRegistrationBean<ForwardedHeaderFilter> filterRegistrationBean =
-            new FilterRegistrationBean<>(new ForwardedHeaderFilter());
+            new FilterRegistrationBean<>(forwardedHeaderFilter);
         filterRegistrationBean.setOrder(Ordered.HIGHEST_PRECEDENCE);
         return filterRegistrationBean;
     }

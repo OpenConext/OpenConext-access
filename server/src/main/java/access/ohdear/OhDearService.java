@@ -1,6 +1,6 @@
 package access.ohdear;
 
-import access.remote.RestTemplateFactory;
+import access.remote.RestClientFactory;
 import tools.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
 import org.apache.commons.logging.Log;
@@ -9,11 +9,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -28,8 +26,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
-import static org.springframework.http.HttpEntity.EMPTY;
-
 @Service
 @SuppressWarnings("unchecked")
 public class OhDearService {
@@ -40,7 +36,7 @@ public class OhDearService {
     private static final int PERIOD_ALL = 364;
 
     private final String baseUrl;
-    private RestTemplate restTemplate;
+    private RestClient restClient;
     private final CacheManager cacheManager;
 
     private static final DateTimeFormatter OHDEAR_FORMAT =
@@ -63,7 +59,7 @@ public class OhDearService {
         this.enabled = enabled;
         this.cacheManager = cacheManager;
         if (enabled) {
-            restTemplate = RestTemplateFactory.buildRestTemplate(apiToken);
+            restClient = RestClientFactory.buildRestClient(apiToken);
         } else {
             disabledResponse = objectMapper.readValue(
                     new ClassPathResource("ohdear/ohdear.json").getInputStream(),
@@ -72,8 +68,7 @@ public class OhDearService {
     }
 
     private Map<String, Object> get(String url) {
-        ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, EMPTY, Map.class);
-        return response.getBody();
+        return restClient.get().uri(url).retrieve().body(Map.class);
     }
 
     @Scheduled(fixedRate = 30, initialDelay = 5, timeUnit = TimeUnit.MINUTES)
@@ -280,8 +275,7 @@ public class OhDearService {
     }
 
     private Object getRaw(String url) {
-        ResponseEntity<Object> response = restTemplate.exchange(url, HttpMethod.GET, EMPTY, Object.class);
-        return response.getBody();
+        return restClient.get().uri(url).retrieve().body(Object.class);
     }
 
     private String deriveStatus(Map<String, Object> monitor) {

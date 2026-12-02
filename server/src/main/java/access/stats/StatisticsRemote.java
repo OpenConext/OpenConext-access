@@ -1,12 +1,12 @@
 package access.stats;
 
-import access.remote.RestTemplateFactory;
+import access.remote.RestClientFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
@@ -21,14 +21,14 @@ import java.util.List;
 )
 public class StatisticsRemote implements Statistics {
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final String baseUrl;
 
     @Autowired
     public StatisticsRemote(@Value("${statistics.user}") String user,
                             @Value("${statistics.password}") String password,
                             @Value("${statistics.url}") String baseUrl) {
-        this.restTemplate = RestTemplateFactory.buildRestTemplate(user, password);
+        this.restClient = RestClientFactory.buildRestClient(user, password);
         this.baseUrl = baseUrl;
     }
 
@@ -43,7 +43,7 @@ public class StatisticsRemote implements Statistics {
             builder.queryParam("sp_id", spEntityId);
         }
         URI uri = builder.build().encode().toUri();
-        return restTemplate.getForEntity(uri, List.class).getBody();
+        return restClient.get().uri(uri).retrieve().body(List.class);
     }
 
     public List<Object> loginAggregated(String period, String idpEntityId, String spEntityId, String groupBy) {
@@ -54,7 +54,7 @@ public class StatisticsRemote implements Statistics {
             builder.queryParam("sp_id", spEntityId);
         }
         URI uri = builder.build().encode().toUri();
-        return restTemplate.getForEntity(uri, List.class).getBody();
+        return restClient.get().uri(uri).retrieve().body(List.class);
     }
 
     public List<Object> uniqueLoginCount(long from, long to, String idpEntityId, String spEntityId) {
@@ -64,7 +64,7 @@ public class StatisticsRemote implements Statistics {
                 .queryParam("epoch", "ms")
                 .queryParam("sp_id", spEntityId);
         URI uri = builder.build().encode().toUri();
-        return restTemplate.getForEntity(uri, List.class).getBody();
+        return restClient.get().uri(uri).retrieve().body(List.class);
     }
 
     private UriComponentsBuilder baseBuilder(String path, String idpEntityId) {
