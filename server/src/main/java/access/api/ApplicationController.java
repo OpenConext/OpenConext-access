@@ -309,7 +309,9 @@ public class ApplicationController implements UserAccessRights {
         confirmApplicationWriteAccess(user, application, Authority.MEMBER);
 
         //If the metadata has changed, we must propagate this to manage
-        boolean metaDataHasChanged = !application.getMetaData().equals(applicationData.getMetaData());
+        //A changed name must be propagated too (coin:application_name), the name is not part of the metadata
+        boolean metaDataHasChanged = !application.getMetaData().equals(applicationData.getMetaData()) ||
+            !Objects.equals(application.getName(), applicationData.getName());
         //A content service must receive as little personal data as possible
         boolean switchedToContent = ApplicationType.APP.equals(application.getType()) &&
             ApplicationType.CONTENT.equals(applicationData.getType());

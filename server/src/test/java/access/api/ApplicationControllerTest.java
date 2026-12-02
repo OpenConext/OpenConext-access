@@ -381,6 +381,39 @@ class ApplicationControllerTest extends AbstractTest {
     }
 
     @Test
+    void updateNamePropagatesApplicationNameToManage() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
+        Application application = applicationRepository.findById(seedIdentifiers.get(BUDDY_CHECK)).get();
+        application.setName("Renamed application");
+        Organization organization = application.getOrganization();
+        Map<String, Object> applicationData = objectMapper.convertValue(application, new TypeReference<>() {
+        });
+        applicationData.put("organization", Map.of("id", organization.getId()));
+
+        super.stubForGetProvider(EntityType.oidc10_rp, MANAGE_IDENTIFIER, "5");
+        Connection connectionProd = connectionRepository.findById(seedIdentifiers.get(BUDDY_CHECK_PROD)).get();
+        connectionProd.setManageIdentifier("5");
+        super.stubForSaveProvider(connectionProd);
+        Connection connectionTest = connectionRepository.findById(seedIdentifiers.get(BUDDY_CHECK_TEST)).get();
+        super.stubForSaveProvider(connectionTest);
+        super.stubForGetProvider(EntityType.saml20_idp, "7");
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(csrfHeader(accessCookieFilter))
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .body(applicationData)
+                .put("/api/v1/applications")
+                .then()
+                .statusCode(201);
+
+        verify(putRequestedFor(urlPathMatching("/manage/api/internal/metadata"))
+                .withRequestBody(containing("\"coin:application_name\":\"Renamed application\"")));
+    }
+
+    @Test
     void delete() {
         AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
         Long applicationId = seedIdentifiers.get(BUDDY_CHECK);
