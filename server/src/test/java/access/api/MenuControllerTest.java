@@ -42,10 +42,61 @@ class MenuControllerTest extends AbstractTest {
                 .withBody(body)));
     }
 
+    private MenuResponse unknownUserMenu(String sub, String organizationGuid) {
+        var request = given()
+            .when()
+            .auth().preemptive().basic("invite", "secret")
+            .accept(ContentType.JSON)
+            .queryParam("sub", sub);
+        if (organizationGuid != null) {
+            request = request.queryParam("organization_guid", organizationGuid);
+        }
+        return request
+            .get("/api/external/v1/menu")
+            .as(MenuResponse.class);
+    }
+
     @Test
-    void externalMenuUnknownUser() {
-        MenuResponse menu = externalMenu("unknown-sub", null);
+    void externalMenuUnknownExternalUser() {
+        MenuResponse menu = unknownUserMenu("urn:collab:person:eduid.nl:e55efdd7-b76c-46fa-bd77-70cbbf1837ac", ORGANISATION_GUID);
         assertEquals(List.of("access"), menu.menuItems());
+        assertTrue(menu.unknownExternalUser());
+        assertTrue(menu.organizations().isEmpty());
+        assertNull(menu.currentOrganization());
+        assertNull(menu.user());
+    }
+
+    @Test
+    void externalMenuUnknownSubFormatIsExternal() {
+        MenuResponse menu = unknownUserMenu("unknown-sub", null);
+        assertEquals(List.of("access"), menu.menuItems());
+        assertTrue(menu.unknownExternalUser());
+    }
+
+    @Test
+    void externalMenuUnknownInternalUser() {
+        stubRolesMine(200, "[{\"id\": 1, \"name\": \"role\"}]");
+        super.stubForIdentityProviderByInstitutionalGUID(ORGANISATION_GUID);
+        MenuResponse menu = unknownUserMenu("urn:collab:person:example.com:unknown", ORGANISATION_GUID);
+        assertEquals(List.of("home", "catalogue", "serviceDesk", "idp", "users", "yourApps", "accessibleApps", "invite", "sram"),
+            menu.menuItems());
+        assertFalse(menu.unknownExternalUser());
+        assertEquals("7", menu.currentOrganization().manageIdentifier());
+        assertEquals(SHARE_LOGICS, menu.currentOrganization().name());
+        assertEquals(1, menu.organizations().size());
+        assertNull(menu.user());
+    }
+
+    @Test
+    void externalMenuUnknownInternalUserWithoutOrganization() {
+        stubRolesMine(200, "[]");
+        MenuResponse menu = unknownUserMenu("urn:collab:person:example.com:unknown", null);
+        assertTrue(menu.menuItems().containsAll(List.of("home", "idp", "users", "yourApps", "accessibleApps", "sram")));
+        assertFalse(menu.menuItems().contains("invite"));
+        assertFalse(menu.menuItems().contains("policies"));
+        assertFalse(menu.unknownExternalUser());
+        assertTrue(menu.organizations().isEmpty());
+        assertNull(menu.currentOrganization());
     }
 
     @Test

@@ -48,11 +48,12 @@ public class MenuController {
     @GetMapping(value = "/api/external/v1/menu", produces = MediaType.APPLICATION_JSON_VALUE)
     public MenuResponse externalMenu(@RequestParam("sub") String sub,
                                      @RequestParam(value = "organizationId", required = false) String organizationId,
+                                     @RequestParam(value = "organization_guid", required = false) String organizationGuid,
                                      Authentication authentication) {
         LOG.info(String.format("External menu request for %s by %s", sub, authentication.getPrincipal()));
-        //Unknown users get a single menu item that triggers SSO, which provisions the user
+        //Unknown users get the menu they would get after provisioning, as far as that can be established
         return userRepository.findBySubIgnoreCase(sub)
             .map(user -> menuService.menu(user, organizationId))
-            .orElseGet(MenuService::unprovisionedMenu);
+            .orElseGet(() -> menuService.unknownUserMenu(sub, organizationId, organizationGuid));
     }
 }
