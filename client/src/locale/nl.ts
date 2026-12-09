@@ -570,6 +570,7 @@ const nl: AppTranslation = {
                 },
             },
             attributes: "<strong>Je ontvangt de volgende attributen</strong> (voorbeeldwaarden)",
+            nameIDFormat: "NameID-formaat",
             additionalAttributes: "Ik heb extra attributen nodig",
             availableAttributes: "De volgende attributen zijn beschikbaar met deze bundel",
             profileMotivation: "Waarom heb je dit profiel nodig?",
@@ -971,6 +972,10 @@ const nl: AppTranslation = {
             clarin: "Lid van de CLARIN‑onderzoeksfederatie.",
             none: "{{organisation}} heeft de SURFconext‑verbindingsovereenkomst niet ondertekend.",
             "edugain (community)": "Applicatie aangeboden via de internationale onderzoeks‑ en onderwijs‑community via eduGAIN.",
+        },
+        refusedToSign: {
+            title: "{{organisation}} heeft geen contract getekend met SURF",
+            info: "Als je toegang tot deze applicatie aanvraagt, zullen we contact met je opnemen voordat we de app activeren voor jouw instelling.",
         },
         supportedEntityCategories: "Ondersteunde entity categories",
         entityCategory: {

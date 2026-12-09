@@ -570,6 +570,7 @@ const en: AppTranslation = {
                 },
             },
             attributes: "<strong>You will receive the following attributes</strong> (example values)",
+            nameIDFormat: "NameID format",
             additionalAttributes: "I need additional attributes",
             availableAttributes: "The following attributes are available with this bundle",
             profileMotivation: "Why do you need this profile?",
@@ -971,6 +972,10 @@ const en: AppTranslation = {
             clarin: "Member of the CLARIN research federation.",
             none: "{{organisation}} has not signed the SURFconext connection agreement.",
             "edugain (community)": "Application offered through the international research and education community via eduGAIN.",
+        },
+        refusedToSign: {
+            title: "{{organisation}} has not signed a contract with SURF",
+            info: "If you request access to this application, we will contact you before we activate the app for your institution.",
         },
         supportedEntityCategories: "Supported entity categories",
         entityCategory: {

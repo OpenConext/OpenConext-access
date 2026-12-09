@@ -219,6 +219,50 @@ class OrganizationControllerTest extends AbstractTest {
     }
 
     @Test
+    void searchLandingByOrganizationGuid() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(GUEST_SUB);
+        //The mock IdP with _id 7 (ShareLogics) has the ORGANISATION_GUID
+        super.stubForIdentityProviderByInstitutionalGUID(ORGANISATION_GUID);
+
+        List<Map<String, Object>> results = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("organizationGuid", ORGANISATION_GUID)
+                .get("/api/v1/organizations/search-landing-guid")
+                .as(new TypeRef<>() {
+                });
+
+        assertEquals(1, results.size());
+        Map<String, Object> organization = results.getFirst();
+        assertEquals(SHARE_LOGICS, organization.get("name"));
+        assertNotNull(organization.get("memberCount"));
+        assertNotNull(organization.get("applicationCount"));
+    }
+
+    @Test
+    void searchLandingByUnknownOrganizationGuid() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(GUEST_SUB);
+        stubFor(post(urlPathMatching("/manage/api/internal/search/saml20_idp"))
+                .willReturn(aResponse()
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[]")));
+
+        List<Map<String, Object>> results = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("organizationGuid", "nope")
+                .get("/api/v1/organizations/search-landing-guid")
+                .as(new TypeRef<>() {
+                });
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
     void searchWithoutQuerySortAdminEmail() {
         AccessCookieFilter accessCookieFilter = mockLoginFlow(SUPER_SUB);
 

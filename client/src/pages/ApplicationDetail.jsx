@@ -24,6 +24,7 @@ import {
     Alert,
     AlertAction,
     AlertDescription,
+    AlertTitle,
     Badge,
     Button,
     Card,
@@ -36,12 +37,12 @@ import {
     TableHeader,
     TableRow
 } from "@surfnet/curve-react";
-import {CaretLeftIcon as ArrowLeftIcon, ClockIcon, HourglassHighIcon, InfoIcon, PlusIcon, XCircleIcon} from "@phosphor-icons/react";
+import {CaretLeftIcon as ArrowLeftIcon, ClockIcon, HourglassHighIcon, InfoIcon, PlusIcon, WarningDiamondIcon, XCircleIcon} from "@phosphor-icons/react";
 import PlaceHolderImage from "../icons/placeholder-image.svg";
 import {AppLogo} from "../components/AppLogo.jsx";
 
 import {ConsentPreview} from "../components/ConsentPreview.jsx";
-import {APPLICATION_LINKS, connectWithoutInteraction, CONSENT, MFA_LEVELS, providerDescription, providerName, providerOrganizationName, STEPUP_LEVELS} from "../utils/Manage.js";
+import {APPLICATION_LINKS, connectWithoutInteraction, CONSENT, refusedToSign, MFA_LEVELS, providerDescription, providerName, providerOrganizationName, STEPUP_LEVELS} from "../utils/Manage.js";
 import {isEmpty, sanitize, stopEvent} from "../utils/Utils.js";
 import {policyTypes} from "../utils/Policy.js";
 import {useAppStore} from "../stores/AppStore.js";
@@ -325,10 +326,10 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
     const doRequestConnection = (withConfirmation, modalOption) => {
         if (withConfirmation) {
             let newModalOption;
-            const directConnectAllowed = connectWithoutInteraction(metaData, user);
+            const directConnectAllowed = connectWithoutInteraction(metaData, user, config.testEnvironment);
             if (!isAdminUser) {
                 newModalOption = confirmationModalOptions.requestConnectionByMember;
-            } else if (directConnectAllowed || config.testEnvironment) {
+            } else if (directConnectAllowed) {
                 newModalOption = confirmationModalOptions.makeConnection;
             } else {
                 newModalOption = confirmationModalOptions.requestConnection;
@@ -872,7 +873,7 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
                                             <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("appAccess.cancelRequest"))}}/>
                                         </Button>
                                         }
-                                        {(!readOnly && currentOrganization.manageIdentifier && isAdminUser && !pendingDisconnect)
+                                        {(!readOnly && currentOrganization?.manageIdentifier && isAdminUser && !pendingDisconnect)
                                             && <Button onClick={() => doRequestDisconnection(true)}
                                                        variant="outline">
                                                 <XCircleIcon/>
@@ -992,8 +993,17 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
 
     const renderDetailsApp = () => {
         const description = providerDescription(I18n.locale, serviceProvider);
+        const organisation = providerOrganizationName(I18n.locale, serviceProvider);
+        const appRefusedToSign = refusedToSign(metaData);
         return (
             <div className="details">
+                {appRefusedToSign &&
+                    <Alert variant="warning">
+                        <WarningDiamondIcon/>
+                        <AlertTitle>{I18n.t("applicationDetail.refusedToSign.title", {organisation})}</AlertTitle>
+                        <AlertDescription>{I18n.t("applicationDetail.refusedToSign.info")}</AlertDescription>
+                    </Alert>
+                }
                 {!isEmpty(description) &&
                     <section className="details-section">
                         <p className="title">{I18n.t("applicationDetail.description")}</p>
@@ -1005,13 +1015,18 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
                 {renderAppPrivacy()}
                 <section className="details-section">
                     <p className="title">{I18n.t("applicationDetail.contractual")}</p>
+                    {appRefusedToSign && <p>
+                        <span className="refused-to-sign-title">{I18n.t("applicationDetail.refusedToSign.title", {organisation})}</span>
+                        <span>{I18n.t("applicationDetail.refusedToSign.info")}</span>
+                    </p>}
                     <p>
-                                <span>
-                                    {metaData["coin:contractual_base"] ?
-                                        I18n.t(`applicationDetail.contractualBase.${metaData["coin:contractual_base"].toLowerCase()}`,
-                                            {organisation: providerOrganizationName(I18n.locale, serviceProvider)})
-                                        : I18n.t("applicationDetail.noInformation")}
-                                </span>
+                        {!appRefusedToSign &&
+                            <span>
+                                {metaData["coin:contractual_base"] ?
+                                    I18n.t(`applicationDetail.contractualBase.${metaData["coin:contractual_base"].toLowerCase()}`,
+                                        {organisation})
+                                    : I18n.t("applicationDetail.noInformation")}
+                            </span>}
                         <span
                             dangerouslySetInnerHTML={{
                                 __html: DOMPurify.sanitize(I18n.t("applicationDetail.wiki"),
@@ -1053,7 +1068,7 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
     }
     let connectButtonPostFixTxt;
     if (isAdminUser) {
-        connectButtonPostFixTxt = (connectWithoutInteraction(metaData, user) || config.testEnvironment) ? "connect" : "request"
+        connectButtonPostFixTxt = connectWithoutInteraction(metaData, user, config.testEnvironment) ? "connect" : "request";
     } else {
         connectButtonPostFixTxt = memberRequestSend ? "requested" : "requestMember";
     }
@@ -1082,7 +1097,7 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
                                 </p>
                                 {anonymous && !isEmpty(anonymousQuickLinks) && renderQuickLinksRow(anonymousQuickLinks)}
                             </div>
-                            {(!anonymous && currentOrganization.manageIdentifier) &&
+                            {(!anonymous && currentOrganization?.manageIdentifier) &&
                                 <Button onClick={() => doRequestConnection(true)}
                                         disabled={memberRequestSend}>
                                     <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t(`applicationConnect.${connectButtonPostFixTxt}`))}}/>

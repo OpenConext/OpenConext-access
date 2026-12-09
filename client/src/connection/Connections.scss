@@ -134,6 +134,19 @@ $width-percentage: 75%;
                 margin: 18px 0 8px 0;
             }
 
+            p.name-id-format {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 8px;
+                margin: 8px 0;
+                font-size: var(--text-sm-font-size, 16px);
+
+                code {
+                    color: var(--muted-foreground);
+                    word-break: break-all;
+                }
+            }
+
             p.scoped-value-disclaimer {
                 margin: 8px 0;
                 color: var(--base-muted-foreground, #525252);

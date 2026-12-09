@@ -193,6 +193,25 @@ public class OrganizationController implements UserAccessRights {
         return ResponseEntity.ok(organizations);
     }
 
+    /**
+     * The organizations (with the same counts as the landing search) of an institution, identified by the
+     * institutional GUID of its identity providers in Manage. Invite sends users not known in Access to the landing
+     * page with the GUID of the organization of their roles, so they can directly request to join.
+     */
+    @GetMapping("/search-landing-guid")
+    public ResponseEntity<List<Map<String, Object>>> searchByOrganizationGuid(@Parameter(hidden = true) User user,
+                                                                              @RequestParam(value = "organizationGuid") String organizationGuid) {
+        LOG.debug(String.format("/search-landing-guid for user %s", user.getEduPersonPrincipalName()));
+        List<String> manageIdentifiers = manage.identityProvidersByInstitutionalGUID(organizationGuid).stream()
+                .map(identityProvider -> (String) identityProvider.get("_id"))
+                .filter(StringUtils::hasText)
+                .toList();
+        if (manageIdentifiers.isEmpty()) {
+            return ResponseEntity.ok(List.of());
+        }
+        return ResponseEntity.ok(organizationRepository.findLandingByManageIdentifiers(manageIdentifiers));
+    }
+
     @GetMapping("/all")
     public ResponseEntity<List<Map<String, Object>>> allLight(@Parameter(hidden = true) User user) {
         LOG.debug(String.format("/all organization for user %s", user.getEduPersonPrincipalName()));

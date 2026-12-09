@@ -175,6 +175,11 @@ export function searchOrganizations(pagination = {}) {
     return fetchJson(`/api/v1/organizations/search?${queryPart}`);
 }
 
+//Invite sends users to the landing page with the GUID of the institution of their roles
+export function searchOrganizationsLandingPageByGuid(organizationGuid) {
+    return fetchJson(`/api/v1/organizations/search-landing-guid?organizationGuid=${encodeURIComponent(organizationGuid)}`);
+}
+
 export function searchOrganizationsLandingPage(query) {
     return fetchJson(`/api/v1/organizations/search-landing?query=${encodeURIComponent(query)}`);
 }

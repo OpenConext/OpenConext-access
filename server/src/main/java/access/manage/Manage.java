@@ -13,6 +13,8 @@ import java.util.Map;
 public interface Manage {
 
     String INSTITUTION_GUID = "coin:institution_guid";
+    String CONTRACTUAL_BASE = "coin:contractual_base";
+    String REFUSED_TO_SIGN = "Refused to sign";
 
     String SUPPORTED_AUTHN_CONTEXT = "supported_authncontext";
 

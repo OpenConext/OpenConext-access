@@ -1,5 +1,5 @@
 {
-  "menuItems": ["home", "catalogue", "serviceDesk"],
+  "menuItems": ["home", "catalogue", "serviceDesk", "invite"],
   "organizations": [],
   "user": {"name": "David Doe", "superUser": true},
   "unknownExternalUser": false

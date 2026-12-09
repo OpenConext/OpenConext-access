@@ -1315,6 +1315,11 @@ export const Connections = ({
                         }
                     )}
                 </div>
+                {(connection.protocol?.value !== PROTOCOLS.OAUTH20_RS && currentProfile.nameIDFormat) &&
+                    <p className="name-id-format">
+                        <strong>{I18n.t("connection.informational.nameIDFormat")}</strong>
+                        <code>{currentProfile.nameIDFormat}</code>
+                    </p>}
                 {scopeValuesPresent &&
                     <p className="scoped-value-disclaimer">
                         <sup>* </sup>{I18n.t("connection.informational.scopedValueAttributeDisclaimer")}</p>}

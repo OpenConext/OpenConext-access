@@ -140,12 +140,19 @@ export const APPLICATION_LINKS = [
     },
 ]
 
-export const connectWithoutInteraction = (metaData, user) => {
+export const REFUSED_TO_SIGN = "refused to sign";
+
+export const refusedToSign = metaData => (metaData["coin:contractual_base"] || "").toLowerCase() === REFUSED_TO_SIGN;
+
+//Mirrors IdentityProviderController#connect: refused to sign always requires a change request, even in a test environment
+export const connectWithoutInteraction = (metaData, user, testEnvironment = false) => {
+    if (refusedToSign(metaData)) {
+        return false;
+    }
     const connectOption = metaData["coin:dashboard_connect_option"] || "connect_with_interaction";
     const sameInstitution = !isEmpty(metaData["coin:institution_guid"]) &&
         metaData["coin:institution_guid"] === user?.identityProvider?.data?.metaDataFields["coin:institution_guid"];
-    return connectOption !== "connect_with_interaction" || sameInstitution;
-
+    return connectOption !== "connect_with_interaction" || sameInstitution || testEnvironment;
 }
 
 export const CONSENT = {

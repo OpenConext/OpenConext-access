@@ -3,6 +3,7 @@ package access.api;
 import access.AbstractTest;
 import access.AccessCookieFilter;
 import access.menu.MenuResponse;
+import access.model.User;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -274,11 +275,34 @@ class MenuControllerTest extends AbstractTest {
     @Test
     void externalMenuSuperUserWithoutMemberships() {
         MenuResponse menu = externalMenu(SUPER_SUB, null);
-        //Without an organization the user gets home, catalogue and service desk; the feedback item is only for environments without the feedback widget
-        assertEquals(List.of("home", "catalogue", "serviceDesk"), menu.menuItems());
+        //Without an organization the user gets home, catalogue, service desk and Invite (super users always keep it);
+        //the feedback item is only for environments without the feedback widget
+        assertEquals(List.of("home", "catalogue", "serviceDesk", "invite"), menu.menuItems());
         assertTrue(menu.organizations().isEmpty());
         assertNull(menu.currentOrganization());
         assertTrue(menu.user().superUser());
+    }
+
+    @Test
+    void externalMenuKnownUserWithoutMembershipsWithInviteRoles() {
+        //e.g. an external user with a pending join request who manages roles in Invite
+        String sub = "urn:collab:person:eduid.nl:without_memberships";
+        userRepository.save(new User(false, sub, sub, "eduid.nl", "John", "Doe", "john.doe@example.com", "http://mock-idp"));
+        stubRolesMine(200, "[{\"id\": 1, \"name\": \"role\"}]");
+
+        MenuResponse menu = externalMenu(sub, null);
+        assertEquals(List.of("home", "catalogue", "serviceDesk", "invite"), menu.menuItems());
+        assertFalse(menu.unknownExternalUser());
+        assertNull(menu.currentOrganization());
+    }
+
+    @Test
+    void externalMenuKnownUserWithoutMembershipsWithoutInviteRoles() {
+        String sub = "urn:collab:person:eduid.nl:without_memberships";
+        userRepository.save(new User(false, sub, sub, "eduid.nl", "John", "Doe", "john.doe@example.com", "http://mock-idp"));
+        stubRolesMine(200, "[]");
+
+        assertEquals(List.of("home", "catalogue", "serviceDesk"), externalMenu(sub, null).menuItems());
     }
 
     @Test

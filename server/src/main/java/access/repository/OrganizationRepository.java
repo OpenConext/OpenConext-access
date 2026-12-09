@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -79,6 +80,15 @@ public interface OrganizationRepository extends JpaRepository<Organization, Long
             """,
             nativeQuery = true)
     List<Map<String, Object>> searchWithKeyword(String keyWord);
+
+    @Query(value = """
+             SELECT org.id, org.name,
+                (SELECT COUNT(*) FROM organization_memberships om WHERE om.organization_id = org.id) as memberCount,
+                (SELECT COUNT(*) FROM applications a WHERE a.organization_id = org.id) as applicationCount
+              FROM organizations org WHERE org.manage_identifier IN (?1) ORDER BY org.name
+            """,
+            nativeQuery = true)
+    List<Map<String, Object>> findLandingByManageIdentifiers(Collection<String> manageIdentifiers);
 
     @Query(value = "SELECT org.id, org.name FROM organizations org", nativeQuery = true)
     List<Map<String, Object>> findAllLight();

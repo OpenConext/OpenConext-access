@@ -43,7 +43,7 @@ class ConnectionProviderConverterIntegrationTest extends AbstractTest {
         Optional<ChangeRequest> changeRequestOptional = connectionProviderConverter.deduceChangeRequests(connection, provider);
         assertTrue(changeRequestOptional.isPresent());
         ChangeRequest changeRequest = changeRequestOptional.get();
-        assertEquals(19, changeRequest.getPathUpdates().size());
+        assertEquals(20, changeRequest.getPathUpdates().size());
     }
 
     @SneakyThrows

@@ -32,8 +32,11 @@ import static access.manage.ManageData.*;
 @SuppressWarnings("unchecked")
 public class ConnectionProviderConverter {
 
+    public static final String NAME_ID_FORMAT_PERSISTENT = "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+
     private final List<Map<String, Object>> privacyInfo;
     private final List<String> excludedARPAttributes;
+    private final Map<String, String> profileNameIDFormats;
     private final List<String> excludedAttributes = List.of("revisionnote");
     private final List<String> excludedMergeAttributesPaths = List.of("arp.attributes");
 
@@ -62,6 +65,8 @@ public class ConnectionProviderConverter {
             .filter(m -> !profileAttributes.contains((String) m.get("name")))
             .map(m -> (String) m.get("urn"))
             .toList();
+        profileNameIDFormats = arpInfo.get("profiles").stream()
+            .collect(Collectors.toMap(m -> (String) m.get("name"), m -> (String) m.get("nameIDFormat")));
     }
 
     public Map<String, Object> convert(Connection connection,
@@ -132,6 +137,7 @@ public class ConnectionProviderConverter {
         if (!isResourceServer) {
             mergeAttributeReleasePolicies(connectionMetaData, data);
             data.put("allowedEntities", List.of());
+            metaDataFields.put("NameIDFormat", nameIDFormat(connectionMetaData));
         }
 
         if (isRelyingParty) {
@@ -180,6 +186,14 @@ public class ConnectionProviderConverter {
         }
 
         return remoteProvider;
+    }
+
+    //The anonymous profile requires a transient NameIDFormat, all other profiles a persistent one
+    protected String nameIDFormat(Map<String, Object> connectionMetaData) {
+        Map<String, Object> arp = (Map<String, Object>) connectionMetaData.getOrDefault("arp", Map.of());
+        Object profile = arp == null ? null : arp.get("profile");
+        return profile == null ? NAME_ID_FORMAT_PERSISTENT :
+            profileNameIDFormats.getOrDefault((String) profile, NAME_ID_FORMAT_PERSISTENT);
     }
 
     public void convertContactPersons(Map<String, Object> applicationMetaData, Map<String, Object> metaDataFields) {

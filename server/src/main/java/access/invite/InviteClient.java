@@ -58,4 +58,14 @@ public class InviteClient {
             .retrieve()
             .body(List.class);
     }
+
+    public boolean includeRolesMenuItem(String sub) {
+        if (!enabled) {
+            return false;
+        }
+        return Boolean.TRUE.equals(restClient.get()
+            .uri(url + "/api/external/v1/internal/invite/has-roles/{sub}", sub)
+            .retrieve()
+            .body(Boolean.class));
+    }
 }

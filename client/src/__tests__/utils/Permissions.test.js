@@ -422,3 +422,13 @@ test("Test policyServiceProvider", () => {
 
     expect(policyServiceProvider(policies)).toEqual("https://sp.example.com");
 });
+
+test("Test deriveAccess user without organization memberships", () => {
+    //Users without memberships (e.g. a pending join request) have no current organization
+    const result = deriveAccess(null, "https://sp.example.com");
+    expect(result).toEqual({isAccessible: false, isReadOnly: false, isPendingDisconnect: false});
+});
+
+test("Test isAdmin user without organization memberships", () => {
+    expect(isAdmin({organizationMemberships: [], superUser: false}, null, authorities)).toBe(false);
+});

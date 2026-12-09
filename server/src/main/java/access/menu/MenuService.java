@@ -153,9 +153,12 @@ public class MenuService {
 
     private List<String> menuItemsForUser(User user, Organization currentOrganization) {
         if (currentOrganization == null) {
-            //Without an organization there is no other landing page than the home
+            //Without an organization there is no other landing page than the home. Roles in Invite don't depend on
+            //an organization in Access, e.g. external users with a pending join request: the item is removed for
+            //users without Invite roles (except super users)
             List<String> items = commonMenuItems();
             items.add(0, HOME);
+            items.add(INVITE);
             return items;
         }
         //Only the memberships of the current organization matter, the user can have other authorities elsewhere
@@ -213,7 +216,8 @@ public class MenuService {
             return items;
         }
         try {
-            if (!inviteClient.rolesPerUser(sub).isEmpty()) {
+            boolean includeRolesMenuItem = inviteClient.includeRolesMenuItem(sub);
+            if (!includeRolesMenuItem) {
                 return items;
             }
         } catch (RuntimeException e) {

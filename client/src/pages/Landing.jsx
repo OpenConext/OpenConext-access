@@ -3,8 +3,8 @@ import React, {useEffect, useRef, useState} from "react";
 import {useAppStore} from "../stores/AppStore";
 import I18n from "../locale/I18n";
 import {Button, Spinner} from "@surfnet/curve-react";
-import {useNavigate} from "react-router";
-import {newOrganization, searchOrganizationsLandingPage} from "../api/index.js";
+import {useNavigate, useSearchParams} from "react-router";
+import {newOrganization, searchOrganizationsLandingPage, searchOrganizationsLandingPageByGuid} from "../api/index.js";
 import {useDebouncedCallback} from 'use-debounce';
 import {isEmpty, stopEvent} from "../utils/Utils.js";
 import InputField from "../components/InputField.jsx";
@@ -23,13 +23,16 @@ const Landing = ({refreshUser}) => {
     })));
 
     const [search, setSearch] = useState("");
-    const [loading, setLoading] = useState(false);
     const [organizations, setOrganizations] = useState([]);
     const [confirmation, setConfirmation] = useState({});
 
     const ref = useRef(null);
 
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const organizationGuid = searchParams.get("organizationGuid");
+    //With an organizationGuid from Invite, the organizations of that institution are fetched first
+    const [loading, setLoading] = useState(!isEmpty(organizationGuid));
 
     const debouncedFetch = useDebouncedCallback(val => {
         searchOrganizationsLandingPage(val)
@@ -47,6 +50,23 @@ const Landing = ({refreshUser}) => {
         });
         ref.current?.focus();
     }, []);
+
+    useEffect(() => {
+        if (isEmpty(organizationGuid)) {
+            return;
+        }
+        //Invite passes the institution of the roles of the user: request to join directly if there is one organization
+        searchOrganizationsLandingPageByGuid(organizationGuid)
+            .then(res => {
+                if (res.length === 1) {
+                    navigate(`/join/${res[0].id}`, {replace: true});
+                } else {
+                    setOrganizations(res);
+                    setLoading(false);
+                }
+            })
+            .catch(() => setLoading(false));
+    }, [organizationGuid]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const onChangeSearch = e => {
         const val = e.target.value;

@@ -159,7 +159,9 @@ const App = () => {
                                     let storedLocation = sessionStorage.getItem(SESSION_STORAGE_LOCATION);
                                     if (!isEmpty(storedLocation)) {
                                         // Do not remove the SESSION_STORAGE_LOCATION directly because in development mode this is called twice
-                                        if (!storedLocation.startsWith("/accept") && !hasOrganizationMemberships) {
+                                        //Keep the query parameters of the landing page, e.g. the organizationGuid passed by Invite
+                                        if (!storedLocation.startsWith("/accept") && !storedLocation.startsWith("/landing")
+                                            && !hasOrganizationMemberships) {
                                             storedLocation = "/landing";
                                         }
                                         flushSync(() => {
@@ -269,7 +271,8 @@ const App = () => {
                     <Header currentLocation={currentLocation}/>
                     <Routes>
                         <Route path="/" element={<Navigate replace to="/home"/>}/>
-                        <Route path="/landing" element={<Navigate replace to="/home"/>}/>
+                        {/*Invite sends users unknown in Access to /landing: login first, then start the landing flow*/}
+                        <Route path="/landing" element={<LoginRedirect/>}/>
                         <Route path="/home" element={<Home/>}/>
                         <Route path="/institutions" element={<Institutions/>}/>
                         <Route path="/about" element={<About/>}/>

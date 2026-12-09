@@ -242,7 +242,13 @@ div.application-detail-container {
         display: flex;
         flex-direction: column;
         gap: 32px;
+
         .details-section {
+            .refused-to-sign-title {
+                display: block;
+                font-weight: 500;
+            }
+
             display: flex;
             flex-direction: column;
             gap: 12px;

@@ -47,7 +47,9 @@ import java.util.Map;
 
 import static access.SwaggerOpenIdConfig.API_TOKENS_SCHEME_NAME;
 import static access.SwaggerOpenIdConfig.OPEN_ID_SCHEME_NAME;
+import static access.manage.Manage.CONTRACTUAL_BASE;
 import static access.manage.Manage.INSTITUTION_GUID;
+import static access.manage.Manage.REFUSED_TO_SIGN;
 import static access.manage.ManageData.*;
 
 @RestController
@@ -142,8 +144,10 @@ public class IdentityProviderController implements UserAccessRights {
 
         boolean idpAndSpShareInstitution = spMetaDataFields.getOrDefault(INSTITUTION_GUID, "nope")
                 .equals(idpInstitutionGUID);
-        boolean connectWithoutInteraction = idpAndSpShareInstitution ||
-            !connectOption.equals(DashBoardConnectionOption.connectWithInteraction) || config.isTestEnvironment();
+        //The application provider refused to sign the SURF contract, SURF must contact the institution before connecting
+        boolean refusedToSign = REFUSED_TO_SIGN.equalsIgnoreCase((String) spMetaDataFields.get(CONTRACTUAL_BASE));
+        boolean connectWithoutInteraction = !refusedToSign && (idpAndSpShareInstitution ||
+            !connectOption.equals(DashBoardConnectionOption.connectWithInteraction) || config.isTestEnvironment());
         if (connectWithoutInteraction) {
             manage.connectWithoutInteraction(identityProvider, serviceProvider, user);
             auditLogger.log(user, organization, AuditCategory.APPLICATION, AuditAction.APPLICATION_CONNECTED,

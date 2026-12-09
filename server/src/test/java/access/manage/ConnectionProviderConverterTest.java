@@ -62,6 +62,17 @@ class ConnectionProviderConverterTest {
         assertEquals("*", sn.get("value"));
     }
 
+    @Test
+    void nameIDFormat() {
+        String transientFormat = "urn:oasis:names:tc:SAML:2.0:nameid-format:transient";
+        String persistentFormat = "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent";
+        assertEquals(transientFormat, connectionProviderConverter.nameIDFormat(Map.of("arp", Map.of("profile", "anonymous"))));
+        List.of("pseudonymized", "personalized", "uidOnly").forEach(profile ->
+            assertEquals(persistentFormat, connectionProviderConverter.nameIDFormat(Map.of("arp", Map.of("profile", profile)))));
+        assertEquals(persistentFormat, connectionProviderConverter.nameIDFormat(Map.of()));
+        assertEquals(persistentFormat, connectionProviderConverter.nameIDFormat(Map.of("arp", Map.of())));
+    }
+
     private List<Map<String, String>> mutableArpEntry(String source, String value) {
         Map<String, String> entry = new HashMap<>();
         entry.put("source", source);

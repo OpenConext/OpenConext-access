@@ -102,7 +102,7 @@ export const hasApplicationDeleteAccess = (user, application) => {
 
 export const deriveAccess = (currentOrganization, spEntityId) => {
     let isAccessible = false, isReadOnly = false, isPendingDisconnect = false;
-    if (isEmpty(currentOrganization.identityProvider)) {
+    if (isEmpty(currentOrganization?.identityProvider)) {
         //External user
         return {isAccessible, isReadOnly, isPendingDisconnect};
     }
@@ -132,7 +132,7 @@ export const deriveAccess = (currentOrganization, spEntityId) => {
 }
 
 export const isAdmin = (user, currentOrganization, authorities) => {
-    if (isEmpty(currentOrganization.identityProvider)) {
+    if (isEmpty(currentOrganization?.identityProvider)) {
         //External user
         return false;
     }
