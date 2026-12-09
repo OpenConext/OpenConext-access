@@ -5,6 +5,13 @@ import access.AccessCookieFilter;
 import access.menu.MenuResponse;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+import org.springframework.core.io.ClassPathResource;
 
 import java.util.List;
 
@@ -54,6 +61,87 @@ class MenuControllerTest extends AbstractTest {
         return request
             .get("/api/external/v1/menu")
             .as(MenuResponse.class);
+    }
+
+    private JsonNode rawMenu(String sub, String organizationGuid) {
+        var request = given()
+            .when()
+            .auth().preemptive().basic("invite", "secret")
+            .accept(ContentType.JSON)
+            .queryParam("sub", sub);
+        if (organizationGuid != null) {
+            request = request.queryParam("organization_guid", organizationGuid);
+        }
+        return objectMapper.readTree(request.get("/api/external/v1/menu").asString());
+    }
+
+    /**
+     * Matches the response against the expected JSON in src/test/resources/menu, which is also the documentation for
+     * the consumers (Invite) of this endpoint. Null fields are omitted from the response. Database generated ids are not stable, so they are documented as 1.
+     */
+    private void assertMatchesJson(String scenario, JsonNode actual) throws IOException {
+        try (InputStream in = new ClassPathResource("menu/" + scenario + ".json").getInputStream()) {
+            JsonNode expected = objectMapper.readTree(in);
+            normalizeIds(actual);
+            assertEquals(expected, actual, "Response does not match menu/" + scenario + ".json: " + actual);
+        }
+    }
+
+    private void normalizeIds(JsonNode node) {
+        if (node.isObject()) {
+            ObjectNode object = (ObjectNode) node;
+            if (object.has("id")) {
+                object.put("id", 1);
+            }
+            object.forEach(this::normalizeIds);
+        } else if (node.isArray()) {
+            node.forEach(this::normalizeIds);
+        }
+    }
+
+    @Test
+    void jsonUnknownExternalUser() throws IOException {
+        assertMatchesJson("unknown-external-user",
+            rawMenu("urn:collab:person:eduid.nl:e55efdd7-b76c-46fa-bd77-70cbbf1837ac", ORGANISATION_GUID));
+    }
+
+    @Test
+    void jsonUnknownInternalUserWithExistingOrganization() throws IOException {
+        stubRolesMine(200, "[{\"id\": 1, \"name\": \"role\"}]");
+        super.stubForIdentityProviderByInstitutionalGUID(ORGANISATION_GUID);
+        assertMatchesJson("unknown-internal-user-with-existing-organization",
+            rawMenu("urn:collab:person:example.com:unknown", ORGANISATION_GUID));
+    }
+
+    @Test
+    void jsonUnknownInternalUserWithoutExistingOrganization() throws IOException {
+        stubRolesMine(200, "[{\"id\": 1, \"name\": \"role\"}]");
+        //Valid guid, but no Manage identity provider and thus no organization in Access
+        assertMatchesJson("unknown-internal-user-without-existing-organization",
+            rawMenu("urn:collab:person:example.com:unknown", "00000000-0000-0000-0000-000000000000"));
+    }
+
+    @Test
+    void jsonUnknownInternalUserWithoutInviteRoles() throws IOException {
+        stubRolesMine(200, "[]");
+        assertMatchesJson("unknown-internal-user-without-invite-roles",
+            rawMenu("urn:collab:person:example.com:unknown", null));
+    }
+
+    @Test
+    void jsonKnownInstitutionAdmin() throws IOException {
+        stubRolesMine(200, "[{\"id\": 1, \"name\": \"role\"}]");
+        assertMatchesJson("known-institution-admin", rawMenu(MANAGE_SUB, null));
+    }
+
+    @Test
+    void jsonKnownGuestUser() throws IOException {
+        assertMatchesJson("known-guest-user", rawMenu(EXTERNAL_USER_SUB, null));
+    }
+
+    @Test
+    void jsonKnownSuperUserWithoutMemberships() throws IOException {
+        assertMatchesJson("known-super-user-without-memberships", rawMenu(SUPER_SUB, null));
     }
 
     @Test

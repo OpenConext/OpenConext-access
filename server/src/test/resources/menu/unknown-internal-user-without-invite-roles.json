@@ -1,0 +1,5 @@
+{
+  "menuItems": ["home", "catalogue", "serviceDesk", "idp", "users", "yourApps", "accessibleApps", "sram"],
+  "organizations": [],
+  "unknownExternalUser": false
+}

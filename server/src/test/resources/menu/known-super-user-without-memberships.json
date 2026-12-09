@@ -1,0 +1,6 @@
+{
+  "menuItems": ["home", "catalogue", "serviceDesk"],
+  "organizations": [],
+  "user": {"name": "David Doe", "superUser": true},
+  "unknownExternalUser": false
+}

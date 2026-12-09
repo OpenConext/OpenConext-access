@@ -1,0 +1,9 @@
+{
+  "menuItems": ["catalogue", "serviceDesk", "yourApps"],
+  "organizations": [
+    {"id": 1, "name": "ShareLogics", "manageIdentifier": "7"}
+  ],
+  "currentOrganization": {"id": 1, "name": "ShareLogics", "manageIdentifier": "7"},
+  "user": {"name": "Ex Doe", "superUser": false},
+  "unknownExternalUser": false
+}

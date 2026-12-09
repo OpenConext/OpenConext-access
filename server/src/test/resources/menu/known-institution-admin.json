@@ -1,0 +1,9 @@
+{
+  "menuItems": ["home", "catalogue", "serviceDesk", "idp", "users", "yourApps", "accessibleApps", "invite", "sram", "statistics", "policies", "audit"],
+  "organizations": [
+    {"id": 1, "name": "ShareLogics", "manageIdentifier": "7"}
+  ],
+  "currentOrganization": {"id": 1, "name": "ShareLogics", "manageIdentifier": "7"},
+  "user": {"name": "Mary Doe", "superUser": false},
+  "unknownExternalUser": false
+}
