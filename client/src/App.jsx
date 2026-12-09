@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react'
 import {SidebarInset, SidebarProvider, Spinner} from "@surfnet/curve-react";
 import './App.scss';
 import {Navigate, Route, Routes, useLocation, useNavigate} from "react-router";
-import {allowedAttributes, arp, configuration, csrf, me, menu, privacy} from "./api/index.js";
+import {allowedAttributes, arp, configuration, csrf, logout, me, menu, privacy} from "./api/index.js";
 import {useAppStore} from "./stores/AppStore.js";
 import {Flash} from "./components/Flash.jsx";
 import {Header} from "./components/Header.jsx";
@@ -24,7 +24,7 @@ import Landing from "./pages/Landing.jsx";
 import JoinRequest from "./pages/JoinRequest.jsx";
 import HomeSwitch from "./pages/HomeSwitch.jsx";
 import {LoginRedirect} from "./pages/LoginRedirect.jsx";
-import {SESSION_STORAGE_LOCATION} from "./utils/Login.js";
+import {markExplicitLogout, SESSION_STORAGE_LOCATION} from "./utils/Login.js";
 import {Impersonating} from "./components/Impersonating.jsx";
 import System from "./pages/System.jsx";
 import {InvitationForm} from "./pages/InvitationForm.jsx";
@@ -54,6 +54,28 @@ import I18n from "./locale/I18n.js";
 import {parseUsedLanguages} from "./utils/Language.js";
 import ConfirmationDialog from "./components/ConfirmationDialog.jsx";
 import {useLogout} from "./hooks/UseLogout.jsx";
+
+//Another application (e.g. Invite) sends the user here after logging out with ?logout=true. Access runs on another
+//domain, so the user is logged out here as well and the next login is forced, to prevent signing in again through SSO
+let endSession = null;
+const endSessionWhenRequested = () => {
+    //Cached, as the effect runs twice in development mode
+    if (endSession) {
+        return endSession;
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("logout") !== "true") {
+        return Promise.resolve();
+    }
+    params.delete("logout");
+    const search = params.toString();
+    window.history.replaceState(window.history.state, "",
+        window.location.pathname + (search ? `?${search}` : "") + window.location.hash);
+    sessionStorage.removeItem(SESSION_STORAGE_LOCATION);
+    markExplicitLogout();
+    endSession = logout().catch(() => {});
+    return endSession;
+}
 
 const App = () => {
 
@@ -127,7 +149,7 @@ const App = () => {
     }
 
     useEffect(() => {
-        csrf().then(token => {
+        endSessionWhenRequested().then(() => csrf()).then(token => {
             useAppStore.setState(() => ({csrfToken: token.token}));
             Promise.all([configuration(), arp(), privacy(), allowedAttributes()])
                 .then(res => {
@@ -273,7 +295,8 @@ const App = () => {
                         <Route path="/" element={<Navigate replace to="/home"/>}/>
                         {/*Invite sends users unknown in Access to /landing: login first, then start the landing flow*/}
                         <Route path="/landing" element={<LoginRedirect/>}/>
-                        <Route path="/home" element={<Home/>}/>
+                        <Route path="/home" element={new URLSearchParams(currentLocation.search).get("login") === "true" ?
+                            <LoginRedirect/> : <Home/>}/>
                         <Route path="/institutions" element={<Institutions/>}/>
                         <Route path="/about" element={<About/>}/>
                         <Route path="/applications" element={<Applications/>}/>
