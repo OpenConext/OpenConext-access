@@ -1,7 +1,7 @@
 package access;
 
 import access.config.ObjectMapperHolder;
-import io.restassured.path.json.mapper.factory.DefaultJackson3ObjectMapperFactory;
+import io.restassured.common.mapper.factory.DefaultJackson3ObjectMapperFactory;
 import tools.jackson.databind.ObjectMapper;
 
 import java.lang.reflect.Type;

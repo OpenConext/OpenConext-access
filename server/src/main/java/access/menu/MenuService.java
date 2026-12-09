@@ -217,7 +217,7 @@ public class MenuService {
         }
         try {
             boolean includeRolesMenuItem = inviteClient.includeRolesMenuItem(sub);
-            if (!includeRolesMenuItem) {
+            if (includeRolesMenuItem) {
                 return items;
             }
         } catch (RuntimeException e) {

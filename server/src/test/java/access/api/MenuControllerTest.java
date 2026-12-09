@@ -43,11 +43,13 @@ class MenuControllerTest extends AbstractTest {
     }
 
     private void stubRolesMine(int status, String body) {
-        stubFor(get(urlPathMatching("/api/external/v1/internal/invite/roles-mine/.*"))
+        //The Invite has-roles endpoint returns a boolean: true if the user has roles in Invite
+        String hasRoles = String.valueOf(!body.contains("[]") && body.contains("\"id\""));
+        stubFor(get(urlPathMatching("/api/external/v1/internal/invite/has-roles/.*"))
             .willReturn(aResponse()
                 .withStatus(status)
                 .withHeader("Content-Type", "application/json")
-                .withBody(body)));
+                .withBody(status == 200 ? hasRoles : body)));
     }
 
     private MenuResponse unknownUserMenu(String sub, String organizationGuid) {
