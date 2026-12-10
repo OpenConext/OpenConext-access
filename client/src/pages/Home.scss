@@ -47,8 +47,8 @@
     .hero {
         position: relative;
         overflow: hidden;
-        // Design: slightly darker than the page background (--muted, #f5f5f4) below it
-        background-color: #ececeb;
+        // Design: slightly darker than the page background below it (in dark mode slightly lighter)
+        background-color: var(--background-section);
 
         .hero-inner {
             @include index.public-page-width;
@@ -300,7 +300,7 @@
         display: flex;
         flex-direction: column;
         background-color: var(--card);
-        border: 1px solid var(--custom-foreground10, rgba(10, 10, 10, .1));
+        border: 1px solid var(--border);
         border-radius: 14px;
         box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
         overflow: hidden;
@@ -329,15 +329,15 @@
         }
 
         &.green .bento-illustration {
-            background-color: #f0fff8;
+            background-color: var(--background-success-subtle);
         }
 
         &.blue .bento-illustration {
-            background-color: #f5f8fe;
+            background-color: var(--background-info-subtle);
         }
 
         &.purple .bento-illustration {
-            background-color: #faf5ff;
+            background-color: color-mix(in srgb, var(--chart-4) 12%, var(--background-panel));
         }
     }
 
@@ -372,7 +372,7 @@
             justify-content: center;
             padding: 0 40px;
             box-sizing: border-box;
-            background-color: #f0fff8;
+            background-color: var(--background-success-subtle);
 
             img {
                 display: block;
@@ -383,7 +383,7 @@
         }
 
         &:nth-child(2) .getting-started-image {
-            background-color: #f5f8fe;
+            background-color: var(--background-info-subtle);
         }
 
         .getting-started-body {

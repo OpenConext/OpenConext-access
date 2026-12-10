@@ -30,6 +30,33 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * curve-react >= 4 dropped the shadcn-style token names (--muted, --card, --primary, ...) that the
+ * app's SCSS and the --color-* mapping below still use. Alias them to the curve-react design tokens,
+ * which switch with .dark and the .theme-* class on <html>. Declared outside any @layer on :root,
+ * so it also applies to the <html> element that carries those classes.
+ */
+:root {
+  --background: var(--background-panel);
+  --card: var(--background-panel);
+  --card-foreground: var(--foreground);
+  --popover: var(--background-panel);
+  --popover-foreground: var(--foreground);
+  --muted: var(--background-base);
+  --muted-foreground: var(--foreground-subtle);
+  --accent: var(--background-hover);
+  --accent-foreground: var(--foreground);
+  --secondary: var(--background-section);
+  --secondary-foreground: var(--foreground);
+  --primary: var(--theme-background-primary);
+  --primary-foreground: var(--theme-foreground-on-primary);
+  --primary-strong: var(--theme-foreground-primary);
+  --destructive: var(--foreground-danger);
+  --destructive-foreground: var(--foreground-on-danger);
+  --input: var(--border-field);
+  --ring: var(--border-focus);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
