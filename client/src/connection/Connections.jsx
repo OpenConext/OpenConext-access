@@ -127,13 +127,15 @@ export const ConnectionsOverviewList = ({application, initConnection, viewConnec
     }
     return (
         <div className="connections-overview-list">
-            {connections.map(conn =>
-                <div key={conn.id} className="connection-overview-item" onClick={() => viewConnection(conn)}>
-                    <span className="name cut-of-line">{conn.name}</span>
-                    <ConnectionStatusBadge connection={conn}/>
-                    <ArrowRightIcon/>
-                </div>
-            )}
+            {connections
+                .sort((c1, c2) => c1.name.toLowerCase().localeCompare(c2.name.toLowerCase()))
+                .map(conn =>
+                    <div key={conn.id} className="connection-overview-item" onClick={() => viewConnection(conn)}>
+                        <span className="name cut-of-line">{conn.name}</span>
+                        <ConnectionStatusBadge connection={conn}/>
+                        <ArrowRightIcon/>
+                    </div>
+                )}
         </div>
     );
 }
@@ -721,7 +723,8 @@ export const Connections = ({
                                                                 {label === "true" &&
                                                                     <Tooltip>
                                                                         <TooltipTrigger render={<InfoIcon/>}/>
-                                                                        <TooltipContent><span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("connection.pkceTooltip"))}}/></TooltipContent>
+                                                                        <TooltipContent><span
+                                                                            dangerouslySetInnerHTML={{__html: sanitize(I18n.t("connection.pkceTooltip"))}}/></TooltipContent>
                                                                     </Tooltip>}
                                                             </span>
                                                         ))}
