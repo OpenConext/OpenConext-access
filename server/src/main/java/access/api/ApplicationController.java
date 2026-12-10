@@ -180,11 +180,14 @@ public class ApplicationController implements UserAccessRights {
             .forEach(connection -> {
                 Map<String, Object> provider = manage.providerByConnection(connection);
                 if (connection.mergeMetaData(provider, false)) {
+                    //A state / status only sync (unchanged Manage version) has no new revision to take metadata from
                     Map<String, Object> revision = (Map<String, Object>) provider.get("revision");
-                    Instant revisionCreated = Instant.parse(revision.get("created").toString());
-                    if (latestRevision.get() == null || revisionCreated.isAfter(latestRevision.get())) {
-                        latestRevision.set(revisionCreated);
-                        latestChangedProvider.set(provider);
+                    if (revision != null) {
+                        Instant revisionCreated = Instant.parse(revision.get("created").toString());
+                        if (latestRevision.get() == null || revisionCreated.isAfter(latestRevision.get())) {
+                            latestRevision.set(revisionCreated);
+                            latestChangedProvider.set(provider);
+                        }
                     }
                     connectionRepository.save(connection);
                 }

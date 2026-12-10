@@ -971,6 +971,9 @@ class ConnectionControllerTest extends AbstractTest {
 
         //The existing BUDDY_CHECK_PROD connection is also fetched as part of the application - it needs its own provider stub
         super.stubForGetProvider(EntityType.oidc10_rp, MANAGE_IDENTIFIER, "5");
+        //The unchanged-version sync now promotes this PENDING_PROD connection to PROD_READY, which resolves eduID change requests
+        super.stubForIdentityProviderByEntityId("http://mock-idp");
+        super.stubForGetChangeRequests(List.of());
 
         Map<String, Object> application = given()
             .when()

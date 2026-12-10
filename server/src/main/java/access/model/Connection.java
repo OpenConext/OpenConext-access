@@ -164,8 +164,8 @@ public class Connection implements NameHolder {
         boolean changed = true;
         Integer newManageVersion = (Integer) provider.get("version");
         if (newManageVersion.equals(this.manageVersion) && !force) {
-            //Two-way synchronization and optimistic locking
-            return false;
+            //Two-way synchronization and optimistic locking. The state / status are still reconciled with Manage
+            return syncStateAndStatus(getData(provider));
         }
         this.manageIdentifier = (String) provider.get("id");
         this.manageVersion = newManageVersion;
@@ -237,15 +237,26 @@ public class Connection implements NameHolder {
             this.metaData.put("scopes", scopes);
         }
 
-        /*
-         * Business logic. If a status for a production connection is pending production and the state has changed
-         * to prodaccepted, then we set the status to production ready
-         */
+        syncStateAndStatus(data);
+        return changed;
+    }
+
+    /*
+     * Business logic. If a status for a production connection is pending production and the state has changed
+     * to prodaccepted, then we set the status to production ready. The reverse: if Manage moved a live connection
+     * back to testaccepted, it is no longer production ready. Returns true if state or status changed.
+     */
+    private boolean syncStateAndStatus(Map<String, Object> data) {
+        State previousState = this.state;
+        ConnectionStatus previousStatus = this.status;
         this.state = State.valueOf((String) data.getOrDefault("state", "testaccepted"));
         if (ConnectionStatus.PENDING_PROD.equals(this.status) && this.state.equals(State.prodaccepted)) {
             this.status = ConnectionStatus.PROD_READY;
         }
-        return changed;
+        if (ConnectionStatus.PROD_READY.equals(this.status) && "testaccepted".equals(data.get("state"))) {
+            this.status = ConnectionStatus.COMPLETE;
+        }
+        return previousState != this.state || previousStatus != this.status;
     }
 
     @JsonIgnore

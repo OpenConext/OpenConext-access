@@ -116,6 +116,40 @@ class ConnectionTest {
     // --- complete() ---
 
     @Test
+    void mergeMetaDataDemotesProdReadyWhenManageStateIsTestAccepted() {
+        Map<String, Object> provider = new HashMap<>();
+        provider.put("id", "1");
+        provider.put("version", 2);
+        provider.put("type", "saml20_sp");
+        provider.put("data", new HashMap<>(Map.of("eid", 1, "entityid", "https://sp", "state", "testaccepted",
+            "metaDataFields", new HashMap<String, Object>())));
+        Connection connection = new Connection();
+        connection.setStatus(ConnectionStatus.PROD_READY);
+        connection.setState(State.prodaccepted);
+        assertTrue(connection.mergeMetaData(provider, false));
+        assertEquals(ConnectionStatus.COMPLETE, connection.getStatus());
+        assertEquals(State.testaccepted, connection.getState());
+    }
+
+    @Test
+    void mergeMetaDataSyncsStateWhenManageVersionIsUnchanged() {
+        Map<String, Object> provider = new HashMap<>();
+        provider.put("id", "1");
+        provider.put("version", 2);
+        provider.put("type", "saml20_sp");
+        provider.put("data", new HashMap<>(Map.of("eid", 1, "entityid", "https://sp", "state", "testaccepted",
+            "metaDataFields", new HashMap<String, Object>())));
+        Connection connection = new Connection();
+        connection.setManageVersion(2);
+        connection.setStatus(ConnectionStatus.PROD_READY);
+        connection.setState(State.prodaccepted);
+        assertTrue(connection.mergeMetaData(provider, false));
+        assertEquals(ConnectionStatus.COMPLETE, connection.getStatus());
+        assertEquals(State.testaccepted, connection.getState());
+        assertFalse(connection.mergeMetaData(provider, false));
+    }
+
+    @Test
     void testCompleteOneSection() {
         connection.setSectionsComplete(
                 ConnectionSectionFlags.complete(connection.getSectionsComplete(), ConnectionSectionFlags.TECHNICAL)
