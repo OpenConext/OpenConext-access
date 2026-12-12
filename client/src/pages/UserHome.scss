@@ -117,5 +117,32 @@
             background-color: #ddfdf0;
             color: #01653D;
         }
+
+        // The colors above are dark shades meant for a light card; lighten them in dark mode.
+        :root.dark & {
+            .link-blue, .badge-blue {
+                color: #9db8f5;
+            }
+
+            .link-purple, .badge-purple {
+                color: #cfa8f7;
+            }
+
+            .link-green, .badge-green {
+                color: #7fe3b5;
+            }
+
+            .badge-blue {
+                background-color: rgba(157, 184, 245, 0.16);
+            }
+
+            .badge-purple {
+                background-color: rgba(207, 168, 247, 0.16);
+            }
+
+            .badge-green {
+                background-color: rgba(127, 227, 181, 0.16);
+            }
+        }
     }
 }

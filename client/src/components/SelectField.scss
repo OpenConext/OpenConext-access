@@ -111,6 +111,71 @@ $inner-control-height: $control-height - 2px;
         border-radius: 6px;
     }
 
+    // react-select ships its own light colors; follow the theme variables so dark mode works.
+    .select-inner__control {
+        background-color: transparent;
+    }
+
+    .select-inner__single-value,
+    .select-inner__input-container,
+    .select-inner__input {
+        color: var(--foreground);
+    }
+
+    .select-inner__placeholder {
+        color: var(--muted-foreground);
+    }
+
+    .select-inner__menu {
+        background-color: var(--popover);
+        color: var(--popover-foreground);
+        border: 1px solid var(--border);
+    }
+
+    .select-inner__option {
+        background-color: transparent;
+        color: var(--popover-foreground);
+        cursor: pointer;
+
+        &--is-focused {
+            background-color: var(--accent);
+        }
+
+        &--is-selected {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+
+            .option-description {
+                color: inherit;
+            }
+        }
+    }
+
+    .select-inner__menu-notice {
+        color: var(--muted-foreground);
+    }
+
+    .select-inner__multi-value {
+        background-color: var(--secondary);
+
+        &__label {
+            color: var(--secondary-foreground);
+        }
+
+        &__remove:hover {
+            background-color: var(--accent);
+            color: var(--foreground);
+        }
+    }
+
+    .select-inner__indicator-separator {
+        background-color: var(--border);
+    }
+
+    .select-inner__indicator {
+        color: var(--muted-foreground);
+    }
+
     .option-with-description {
         display: flex;
         align-items: center;

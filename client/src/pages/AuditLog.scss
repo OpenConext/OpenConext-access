@@ -82,6 +82,8 @@
             &.active {
                 border-color: var(--accent);
                 background-color: var(--tint);
+                // the tint is a light color in dark mode too
+                color: #0a0a0a;
             }
 
             //No changes in the period, the card is greyed out
@@ -134,6 +136,8 @@
         border-radius: 50%;
         background-color: $background;
         flex-shrink: 0;
+        // the category backgrounds below are pastel in dark mode too
+        color: #0a0a0a;
 
         &.cat-pending {
             background-color: #fde8d8;
@@ -267,6 +271,8 @@
                 border-radius: 12px;
                 font-size: 13px;
                 border: 1px solid $background;
+                // pastel backgrounds below stay light in dark mode, so the text must stay dark
+                color: #0a0a0a;
 
                 &.cat-pending {
                     background-color: #fde8d8;
@@ -295,7 +301,7 @@
         padding: 0 24px;
 
         .range {
-            color: #525252;
+            color: var(--muted-foreground, #525252);
             white-space: nowrap;
         }
 

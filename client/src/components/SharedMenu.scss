@@ -7,6 +7,11 @@ a.brand-logo svg {
     height: auto;
 }
 
+// The logo is a black block, which disappears on the dark sidebar background.
+:root.dark a.brand-logo svg rect[fill="black"] {
+    fill: #3a3a3a;
+}
+
 .organization-name {
     flex: 1;
     min-width: 0;

@@ -28,6 +28,11 @@
             padding: 0 20px;
         }
 
+        // The logo is a black block, which disappears on the dark header background.
+        :root.dark & .logo svg rect[fill="black"] {
+            fill: #3a3a3a;
+        }
+
         .logo {
             display: flex;
             align-items: center;

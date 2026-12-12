@@ -328,6 +328,12 @@
             }
         }
 
+        // The illustrations are drawn on fixed light backgrounds; invert them in dark mode
+        // (hue-rotate keeps the accent colors recognizable).
+        :root.dark & .bento-illustration svg {
+            filter: invert(1) hue-rotate(180deg);
+        }
+
         &.green .bento-illustration {
             background-color: var(--background-success-subtle);
         }
@@ -480,7 +486,7 @@
 
             .try-demo-institution[data-slot="button"] {
                 background-color: var(--foreground);
-                color: #fff;
+                color: var(--background, #fff);
             }
 
         }
