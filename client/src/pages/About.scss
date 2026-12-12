@@ -49,13 +49,16 @@
                 object-fit: contain;
             }
 
-            :root.dark & img {
-                filter: invert(1) hue-rotate(180deg);
-            }
         }
 
         @media (max-width: $mobile-width) {
             flex-direction: column;
+        }
+    }
+
+    .about-eduid {
+        :root.dark & img {
+            filter: invert(1) hue-rotate(180deg);
         }
     }
 
