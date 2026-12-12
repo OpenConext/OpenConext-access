@@ -23,11 +23,11 @@
     "source-map-js": "^1.2.2"
   },
   "dependencies": {
-    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/caveat": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "@surfnet/curve-react": "^5.0.0",
     "@base-ui/react": "^1.9.0",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "detect-browser": "^5.3.0",
     "dompurify": "3.5.1",
     "follow-redirects": "^1.16.3",
@@ -35,7 +35,7 @@
     "i18n-js": "^4.5.4",
     "isomorphic-dompurify": "4.10.0",
     "js-cookie": "^3.0.8",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "jsondiffpatch": "^0.7.7",
     "luxon": "^3.7.2",
     "postcss": "^8.5.34",
