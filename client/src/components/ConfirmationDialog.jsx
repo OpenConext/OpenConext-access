@@ -22,7 +22,7 @@ export default function ConfirmationDialog({
 
     return (
         <Dialog open={true} onOpenChange={open => !open && cancel && cancel()}>
-            <DialogContent showCloseButton={!!(cancel)}
+            <DialogContent showCloseButton={false}
                             className={`confirmation-dialog ${largeWidth ? "large-width" : ""} ${className}`}>
                 {confirmationHeader && <DialogHeader>
                     <DialogTitle className={isError ? "error" : ""}>{confirmationHeader}</DialogTitle>
