@@ -109,7 +109,8 @@ export const ChangeRequests = ({
     }
 
     const translateARPKey = arpKey => {
-        return arpInfo.attributes.find(attr => attr.urn === arpKey).friendlyNames[I18n.locale];
+        //Attributes unknown to the ARP info fall back to the raw URN
+        return arpInfo.attributes.find(attr => attr.urn === arpKey)?.friendlyNames?.[I18n.locale] || arpKey;
     }
 
     const actions = {

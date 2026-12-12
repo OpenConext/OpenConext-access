@@ -1019,7 +1019,7 @@ export const Connections = ({
                         <CheckCircleIcon/>
                         <AlertTitle>{I18n.t("connection.productionStatusSection.readyTitle")}</AlertTitle>
                     </Alert>}
-                {(isRs && !isEmpty(productionRequestKey())) && renderProductionStatusRequested()}
+                {(isRs && connection.status === CONNECTION_STATUSES.PENDING_PROD && !isEmpty(productionRequestKey())) && renderProductionStatusRequested()}
                 {isRp && <p>{I18n.t("connection.testConnectionSection.info")}</p>}
                 {isRs && <p>{I18n.t("connection.testConnectionSection.infoRS")}</p>}
                 {showFreshlyGeneratedSecret &&
@@ -1110,7 +1110,7 @@ export const Connections = ({
                             </AlertAction>
                         </AlertDescription>
                     </Alert>}
-                {!isEmpty(productionRequestKey()) && renderProductionStatusRequested()}
+                {(pendingProd && !isEmpty(productionRequestKey())) && renderProductionStatusRequested()}
                 {(pendingProd && isEmpty(productionRequestKey())) &&
                     alertInfo(I18n.t("connection.productionStatusSection.pendingProdDisclaimerDescription"),
                         I18n.t("connection.productionStatusSection.pendingProdDisclaimerTitle"))}

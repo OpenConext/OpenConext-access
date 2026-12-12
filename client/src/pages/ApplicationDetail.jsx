@@ -914,15 +914,16 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
                         </TableHeader>
                         <TableBody>
                             {attributeEntries.map((entry, index) => {
-                                const attribute = findArpEntry(entry[0]);
+                                //Attributes unknown to the ARP info (e.g. custom or retired ones) fall back to the raw URN
+                                const attribute = findArpEntry(entry[0]) || {name: entry[0], friendlyNames: {}};
                                 //ARP entries only have one value / source
-                                const value = entry[1][0];
+                                const value = entry[1][0] || {};
                                 return (
                                     <TableRow key={index}>
-                                        <TableCell>{attribute.friendlyNames[I18n.locale]}</TableCell>
+                                        <TableCell>{attribute.friendlyNames?.[I18n.locale] || entry[0]}</TableCell>
                                         <TableCell>{attribute.example}</TableCell>
                                         <TableCell>{attribute.name}</TableCell>
-                                        <TableCell>{I18n.t(`applicationDetail.arpSources.${value.source}`)}</TableCell>
+                                        <TableCell>{value.source ? I18n.t(`applicationDetail.arpSources.${value.source}`) : ""}</TableCell>
                                         <TableCell>{isEmpty(value.motivation) ? "" : value.motivation}</TableCell>
                                     </TableRow>
                                 );
