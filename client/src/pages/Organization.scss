@@ -192,11 +192,17 @@ div.organization-outer-container {
                 svg {
                     width: 210px;
                     height: auto;
+
+                    // Drawn for a light background; invert in dark mode (hue-rotate keeps accents recognizable)
+                    :root.dark & {
+                        filter: invert(1) hue-rotate(180deg);
+                    }
                 }
             }
 
             .right {
-                background-color: #dbf2e5;
+                background-color: var(--background-success-subtle);
+                color: var(--foreground-on-success-subtle);
                 padding: 25px;
                 border-radius: 8px;
 

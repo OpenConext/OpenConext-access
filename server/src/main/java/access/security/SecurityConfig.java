@@ -105,7 +105,7 @@ public class SecurityConfig {
                                                    UserRepository userRepository,
                                                    @Value("${institution-admin.entitlement}") String entitlement,
                                                    @Value("${institution-admin.organization-guid-prefix}") String organizationGuidPrefix,
-                                                   @Value("${config.demo_login_only:false}") boolean demoLoginOnly) throws Exception {
+                                                   @Value("${config.demo_login_only:false}") boolean demoLoginOnly) {
         http
             .csrf(csrfConfigurer -> csrfConfigurer
                 .ignoringRequestMatchers(
@@ -140,7 +140,7 @@ public class SecurityConfig {
                         authorizationRequestResolver(this.clientRegistrationRepository)
                     )
                 ).userInfoEndpoint(userInfoEndpointConfigurer -> userInfoEndpointConfigurer.oidcUserService(
-                    new CustomOidcUserService(userRepository, superAdmin, entitlement, organizationGuidPrefix)))
+                    new CustomOidcUserService(userRepository, superAdmin, entitlement, organizationGuidPrefix, demoLoginOnly)))
             )
             //We need a reference to the securityContextRepository to update the authentication after an InstitutionAdmin accepts an invitation
             .securityContext(securityContextConfigurer ->

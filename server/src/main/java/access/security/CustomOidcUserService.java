@@ -5,6 +5,7 @@ import access.repository.UserRepository;
 import lombok.Getter;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
@@ -31,20 +32,26 @@ public class CustomOidcUserService implements OAuth2UserService<OidcUserRequest,
     private final String entitlement;
     private final String organizationGuidPrefix;
     private final SuperAdmin superAdmin;
+    private final boolean demoLoginOnly;
 
     public CustomOidcUserService(UserRepository userRepository,
                                  SuperAdmin superAdmin,
                                  String entitlement,
-                                 String organizationGuidPrefix) {
+                                 String organizationGuidPrefix,
+                                 boolean demoLoginOnly) {
         this.userRepository = userRepository;
         this.superAdmin = superAdmin;
         this.entitlement = entitlement;
         this.organizationGuidPrefix = organizationGuidPrefix;
+        this.demoLoginOnly = demoLoginOnly;
         delegate = new OidcUserService();
     }
 
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest) throws OAuth2AuthenticationException {
+        if (demoLoginOnly) {
+            throw new OAuth2AuthenticationException("Not allowed");
+        }
         // Delegate to the default implementation for loading a user
         OidcUser oidcUser = delegate.loadUser(userRequest);
         Map<String, Object> claims = oidcUser.getUserInfo().getClaims();
