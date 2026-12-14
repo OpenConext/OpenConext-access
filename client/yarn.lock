@@ -823,10 +823,10 @@
     estree-walker "^2.0.2"
     picomatch "^4.0.2"
 
-"@surfnet/curve-react@^5.0.0":
-  version "5.0.0"
-  resolved "https://registry.yarnpkg.com/@surfnet/curve-react/-/curve-react-5.0.0.tgz#de13a9b802d6fc4854e67bb4b33fbe2cdcba0e67"
-  integrity sha512-Vw1xZb9+oNNd9u7d+uZ9HbRSE2VUoODZ/8fmVRULwKCBJznTsDKkdyhEI7K1rSbRzIKOsrypojqKAPLG4cEmOQ==
+"@surfnet/curve-react@^6.0.0":
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/@surfnet/curve-react/-/curve-react-6.0.0.tgz#563a3283542ce479f0b7fc287ed2bf74fdd9c57c"
+  integrity sha512-sf2haQ/bxaTY0uwwvcdCeHFCVNBslFfTssfmHAeE5TiOW0457upe2pWyswVL7tOyokT5EvcIaIIxWp3MxZfbGw==
   dependencies:
     "@tanstack/react-table" "^9.3.1"
     clsx "2.1.1"
