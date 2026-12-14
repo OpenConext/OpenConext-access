@@ -1479,6 +1479,7 @@ const en: AppTranslation = {
         when: "when",
         loaRequired: "A level of assurance is required",
         andIPAddress: "and IP address",
+        ipAddressLabel: "IP address",
         ipAddress: "{{type}} address",
         prefix: "with prefix",
         networkAddress: "network",
@@ -1613,7 +1614,7 @@ const en: AppTranslation = {
         policiesFoundForServiceProvider: "{{nbr}} rules found for {{names}}",
         policiesFoundSingle: "{{nbr}} rule found",
         policiesFoundSingleForServiceProvider: "{{nbr}} rule found for {{names}}",
-        attributesRequired: "At least one attribute with one or more valid values is required",
+        attributesOrIpRangeRequired: "At least one attribute with one or more valid values, or an IP range, is required",
         form: {
             allow: "Allow access when",
             deny: "Deny access when",

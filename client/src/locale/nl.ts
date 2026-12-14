@@ -1479,6 +1479,7 @@ const nl: AppTranslation = {
         when: "wanneer",
         loaRequired: "Een betrouwbaarheidsniveau is vereist",
         andIPAddress: "en IP-adres",
+        ipAddressLabel: "IP-adres",
         ipAddress: "{{type}}-adres",
         prefix: "met prefix",
         networkAddress: "netwerk",
@@ -1613,7 +1614,7 @@ const nl: AppTranslation = {
         policiesFoundForServiceProvider: "{{nbr}} regels gevonden voor {{names}}",
         policiesFoundSingle: "{{nbr}} regel gevonden",
         policiesFoundSingleForServiceProvider: "{{nbr}} regel gevonden voor {{names}}",
-        attributesRequired: "Minimaal één attribuut met één of meer geldige waarden is vereist",
+        attributesOrIpRangeRequired: "Minimaal één attribuut met één of meer geldige waarden, of een IP-bereik, is vereist",
         form: {
             allow: "Toegang toestaan wanneer",
             deny: "Toegang weigeren wanneer",

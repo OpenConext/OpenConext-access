@@ -37,6 +37,49 @@
     }
 }
 
+// IP range rows and the add buttons below them (filters, step-up-settings)
+@mixin cidr-entries {
+    .cidr-entry {
+        padding: 16px 0;
+
+        .cidr-inputs {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            .input-field-wrapper {
+                position: relative;
+                flex: 2;
+            }
+
+            .input-field {
+                margin-top: 0;
+
+                &.prefix-input-field {
+                    max-width: 66px;
+                }
+            }
+
+        }
+
+        .cidr-info {
+            position: absolute;
+            top: 52px;
+            left: 0;
+            display: flex;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--muted-foreground);
+        }
+    }
+
+    .add-buttons-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 40px;
+    }
+}
+
 .policy-form-container {
     width: 100%;
 
@@ -101,6 +144,24 @@
             @include gray-panel;
             border-radius: var(--border-radius-rounded-2xl, 18px);
             border: 1px solid var(--base-border, #D6D3D1);
+
+            @include cidr-entries;
+
+            .cidr-entry .cidr-inputs {
+                // Line up with the columns of the attribute rows
+                .select-field.select-access-rule, .cidr-separator, .cidr-label {
+                    flex-shrink: 0;
+                    width: 280px;
+                }
+
+                .cidr-separator {
+                    padding-left: 16px;
+                }
+
+                .cidr-label {
+                    font-weight: 600;
+                }
+            }
 
             .attribute-name-wrapper {
                 display: flex;
@@ -170,11 +231,6 @@
 
     }
 
-    .add-attribute-container {
-        margin-top: 40px;
-        width: 280px;
-    }
-
     .step-up-settings {
         @include gray-panel;
         border-radius: var(--border-radius-rounded-2xl, 18px);
@@ -200,6 +256,8 @@
             @include deletable-attribute-base;
         }
 
+        @include cidr-entries;
+
         .cidr-negation-row {
             margin-top: 25px;
             padding-top: 20px;
@@ -210,45 +268,6 @@
             }
         }
 
-        .cidr-entry {
-            padding: 16px 0;
-
-            .cidr-inputs {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-
-                .input-field-wrapper {
-                    position: relative;
-                    flex: 2;
-                }
-
-                .input-field {
-                    margin-top: 0;
-
-                    &.prefix-input-field {
-                        max-width: 66px;
-                    }
-                }
-
-            }
-
-            .cidr-info {
-                position: absolute;
-                top: 52px;
-                left: 0;
-                display: flex;
-                gap: 12px;
-                font-size: 14px;
-                color: var(--muted-foreground);
-            }
-        }
-
-        .add-buttons-row {
-            display: flex;
-            gap: 12px;
-            margin-top: 40px;
-        }
     }
 
     .actions {

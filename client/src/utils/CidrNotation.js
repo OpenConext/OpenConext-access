@@ -89,9 +89,10 @@ const segmentsToIpv6 = (segments) => {
 
     // Compress if we found a sequence
     if (maxZeroLen > 1) {
+        // Joining the parts around '::' also covers a run of zeros at the start or the end
         const before = hexSegments.slice(0, maxZeroStart);
         const after = hexSegments.slice(maxZeroStart + maxZeroLen);
-        return [...before, '', ...after].join(':').replace(/:{2,}/, '::');
+        return `${before.join(':')}::${after.join(':')}`;
     }
 
     return hexSegments.join(':');

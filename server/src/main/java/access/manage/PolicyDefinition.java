@@ -26,6 +26,9 @@ public class PolicyDefinition {
 
     private List<LoA> loas = new ArrayList<>();
 
+    //IP address ranges for regular policies; step policies use the cidrNotations of their LoAs
+    private List<CidrNotation> cidrNotations = new ArrayList<>();
+
     private String denyAdvice;
 
     private String denyAdviceNl;

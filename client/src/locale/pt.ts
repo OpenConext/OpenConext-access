@@ -1479,6 +1479,7 @@ const pt: AppTranslation = {
         when: "quando",
         loaRequired: "É necessário um nível de garantia",
         andIPAddress: "e endereço IP",
+        ipAddressLabel: "Endereço IP",
         ipAddress: "Endereço {{type}}:",
         prefix: "com prefixo",
         networkAddress: "rede",
@@ -1613,7 +1614,7 @@ const pt: AppTranslation = {
         policiesFoundForServiceProvider: "{{nbr}} regras encontradas para {{names}}",
         policiesFoundSingle: "{{nbr}} regra encontrada",
         policiesFoundSingleForServiceProvider: "{{nbr}} regras encontradas para {{names}}",
-        attributesRequired: "É necessário pelo menos um atributo com um ou mais valores válidos",
+        attributesOrIpRangeRequired: "É necessário pelo menos um atributo com um ou mais valores válidos, ou um intervalo de IP",
         form: {
             allow: "Permitir acesso quando",
             deny: "Negar acesso quando",

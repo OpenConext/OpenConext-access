@@ -11,6 +11,7 @@ export const policyTemplateRegular = (identityProviderEntityId, serviceProviderE
         active: true,
         allAttributesMustMatch: false,
         attributes: [{name: "", value: []}],
+        cidrNotations: [],
         denyAdvice: I18n.translations.en.policies.defaultDenyDescription,
         denyAdviceNl: I18n.translations.nl.policies.defaultDenyDescription,
         denyRule: false,
@@ -94,10 +95,18 @@ export const policyBreakDowwn = (allowedAttributes, policy, prefix, orSeparator,
         const values = splitListSemantically(attribute.value.map(val => `'${val.label}'`), orSeparator)
         return `${prefix} ${name} = ${values}`;
     });
+    const cidrNotations = policy.data.cidrNotations || [];
+    if (cidrNotations.length > 0) {
+        policyRules.push(`${prefix} ${I18n.t("appAccess.breakdown.stepIpIn")} ${cidrValues(cidrNotations)}`);
+    }
     return policyRules.flatMap((item, index) =>
         index < policyRules.length - 1 ? [item, attributeSeparator] : [item]
     );
 }
+
+const cidrValues = cidrNotations => cidrNotations
+    .map(c => `${c.ipAddress}/${c.prefix}`)
+    .join(", ");
 
 const stepPolicyBreakDown = (allowedAttributes, policy, orSeparator) => {
     const loa = policy.data.loas[0];
@@ -125,10 +134,7 @@ const stepPolicyBreakDown = (allowedAttributes, policy, orSeparator) => {
         const cidrPrefix = loa.negateCidrNotation
             ? I18n.t("appAccess.breakdown.stepIpNotIn")
             : I18n.t("appAccess.breakdown.stepIpIn");
-        const cidrValues = loa.cidrNotations
-            .map(c => `${c.ipAddress}/${c.prefix}`)
-            .join(", ");
-        rules.push(`${prefix} ${cidrPrefix} ${cidrValues}`);
+        rules.push(`${prefix} ${cidrPrefix} ${cidrValues(loa.cidrNotations)}`);
     }
 
     return rules;

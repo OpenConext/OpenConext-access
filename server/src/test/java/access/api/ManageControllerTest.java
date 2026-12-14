@@ -383,6 +383,38 @@ class ManageControllerTest extends AbstractTest {
     }
 
     @Test
+    void createPolicyWithCidrNotations() throws Exception {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/me", ADMIN_SUB);
+        String policy = IOUtils.readInputStreamToString(new ClassPathResource("/manage/new_policy_cidr_notations.json").getInputStream());
+        stubFor(post(urlPathMatching("/manage/api/internal/metadata"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                        .withBody(policy)
+                        .withStatus(201)));
+        Organization organization = organizationRepository.findById(seedIdentifiers.get(SHARE_LOGICS)).get();
+
+        Map<String, Object> newPolicy = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("organizationId", organization.getId())
+                .body(policy)
+                .post("/api/v1/manage/policies")
+                .as(new TypeRef<>() {
+                });
+        Map<String, Object> expectedPolicy = objectMapper.readValue(policy, new TypeReference<>() {
+        });
+        assertEquals(expectedPolicy, newPolicy);
+        //The IP ranges of a regular policy must be sent to Manage unchanged
+        verify(postRequestedFor(urlPathMatching("/manage/api/internal/metadata"))
+                .withRequestBody(matchingJsonPath("$.data.cidrNotations[0].ipAddress", equalTo("192.168.0.0")))
+                .withRequestBody(matchingJsonPath("$.data.cidrNotations[0].prefix", equalTo("24")))
+                .withRequestBody(matchingJsonPath("$.data.cidrNotations[1].ipAddress", equalTo("2001:db8::"))));
+        assertAuditEvent(access.audit.AuditAction.POLICY_CREATED);
+    }
+
+    @Test
     void uniquePolicyName() throws Exception {
         AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/me", ADMIN_SUB);
         stubFor(post(urlPathMatching("/manage/api/internal/uniquePolicyName/policy"))

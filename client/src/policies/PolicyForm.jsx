@@ -101,6 +101,11 @@ export const PolicyForm = ({
 
     const loa = isStep ? policy.data.loas[0] : null;
 
+    // Step policies have IP ranges per LoA, regular policies have them at the top level
+    const cidrNotations = (isStep ? loa.cidrNotations : policy.data.cidrNotations) || [];
+    const updateCidrNotations = newCidrs => isStep ?
+        internalUpdateLoa({cidrNotations: newCidrs}) : internalUpdatePolicy({cidrNotations: newCidrs});
+
     // Default LoA level to first acrValue (loa1.5) for new step-up policies
     if (isStep && isEmpty(loa.level) && loaOptions.length > 0) {
         loa.level = loaOptions[0].value;
@@ -164,7 +169,8 @@ export const PolicyForm = ({
         setAttributeValueErrors({...attributeValueErrors});
 
         const filteredAttributes = policy.data.attributes.filter((item, i) => i !== index);
-        const newAttributes = defaultAttributes(filteredAttributes);
+        // With IP ranges the rule is valid without attributes, so the last attribute may go
+        const newAttributes = cidrNotations.length > 0 ? filteredAttributes : defaultAttributes(filteredAttributes);
         internalUpdatePolicy({attributes: newAttributes});
     };
 
@@ -231,7 +237,10 @@ export const PolicyForm = ({
         const newAttributes = denyRule ? policy.data.attributes
                 .filter(attr => allowedAttributes.some(option => option.allowedInDenyRule && option.value === attr.name))
             : [...policy.data.attributes];
-        internalUpdatePolicy({denyRule: denyRule, attributes: defaultAttributes(newAttributes)});
+        internalUpdatePolicy({
+            denyRule: denyRule,
+            attributes: cidrNotations.length > 0 ? newAttributes : defaultAttributes(newAttributes)
+        });
     };
 
     // --- Step: attribute functions (operate on loas[0].attributes) ---
@@ -281,12 +290,12 @@ export const PolicyForm = ({
         internalUpdateLoa({attributes: newAttributes});
     };
 
-    // --- Step: CIDR functions ---
+    // --- CIDR functions (step and reg) ---
 
     const cidrAdded = () => {
-        const newCidrs = [...loa.cidrNotations];
+        const newCidrs = [...cidrNotations];
         newCidrs.push({ipAddress: "", prefix: 24, ipInfo: null});
-        internalUpdateLoa({cidrNotations: newCidrs});
+        updateCidrNotations(newCidrs);
     };
 
     const cidrDeleted = index => {
@@ -294,20 +303,25 @@ export const PolicyForm = ({
         delete newErrors[index];
         setCidrErrors(newErrors);
 
-        const newCidrs = loa.cidrNotations.filter((_, i) => i !== index);
-        internalUpdateLoa({cidrNotations: newCidrs});
+        const newCidrs = cidrNotations.filter((_, i) => i !== index);
+        if (!isStep && newCidrs.length === 0) {
+            // Without IP ranges a regular rule needs an attribute row again
+            internalUpdatePolicy({cidrNotations: newCidrs, attributes: defaultAttributes(policy.data.attributes)});
+        } else {
+            updateCidrNotations(newCidrs);
+        }
     };
 
     const cidrChanged = (index, field, value) => {
-        const newCidrs = [...loa.cidrNotations];
+        const newCidrs = [...cidrNotations];
         const entry = {...newCidrs[index]};
         entry[field] = field === "prefix" ? parseInt(value, 10) || 0 : value;
         newCidrs[index] = entry;
-        internalUpdateLoa({cidrNotations: newCidrs});
+        updateCidrNotations(newCidrs);
     };
 
     const cidrBlurred = (index) => {
-        const newCidrs = [...loa.cidrNotations];
+        const newCidrs = [...cidrNotations];
         const entry = {...newCidrs[index]};
         const newWarnings = {...cidrErrors};
         delete newWarnings[index];
@@ -336,34 +350,35 @@ export const PolicyForm = ({
 
         newCidrs[index] = entry;
         setCidrErrors(newWarnings);
-        internalUpdateLoa({cidrNotations: newCidrs});
+        updateCidrNotations(newCidrs);
         return true;
     };
 
     // --- Validation ---
 
+    const hasValidAttributes = () => policy.data.attributes.some(attr => !isEmpty(attr.name) && !isEmpty(attr.value));
+
     const isValid = () => {
         const allAttributesValuesValid = Object.values(attributeValueErrors).every(values => isEmpty(values));
         const hasCidrErrors = Object.values(cidrErrors).some(v => !isEmpty(v));
+        const cidrsValid = !hasCidrErrors && cidrNotations.every(c => {
+            if (isEmpty(c.ipAddress)) return false;
+            const isIPv6 = c.ipAddress.includes(":");
+            const minPrefix = isIPv6 ? 32 : 8;
+            const maxPrefix = isIPv6 ? 128 : 32;
+            return c.prefix >= minPrefix && c.prefix <= maxPrefix;
+        });
 
         if (isStep) {
             const hasLoaLevel = !isEmpty(loa.level);
-            const cidrsValid = loa.cidrNotations.every(c => {
-                if (isEmpty(c.ipAddress)) return false;
-                const isIPv6 = c.ipAddress.includes(":");
-                const minPrefix = isIPv6 ? 32 : 8;
-                const maxPrefix = isIPv6 ? 128 : 32;
-                return c.prefix >= minPrefix && c.prefix <= maxPrefix;
-            });
             return !isEmpty(policy.data.name) && !duplicatePolicyName && hasLoaLevel
-                && allAttributesValuesValid && !hasCidrErrors
-                && (loa.cidrNotations.length === 0 || cidrsValid);
+                && allAttributesValuesValid && cidrsValid;
         }
 
-        // Reg validation
-        const hasAttributes = policy.data.attributes.filter(attr => !isEmpty(attr.name) && !isEmpty(attr.value)).length > 0;
+        // Reg validation: at least one attribute with values or one IP range
         const required = ["name", "denyAdvice", "denyAdviceNl"];
-        return required.every(attr => !isEmpty(policy.data[attr])) && !duplicatePolicyName && allAttributesValuesValid && hasAttributes;
+        return required.every(attr => !isEmpty(policy.data[attr])) && !duplicatePolicyName && allAttributesValuesValid
+            && cidrsValid && (hasValidAttributes() || cidrNotations.length > 0);
     };
 
     // --- Submit ---
@@ -490,20 +505,21 @@ export const PolicyForm = ({
         </>
     );
 
+    const renderAccessRuleSelect = () =>
+        <SelectField value={policy.data.denyRule ? accessOptions[1] : accessOptions[0]}
+                     required={true}
+                     className="select-access-rule"
+                     disabled={hasRoleValuesUnavailable}
+                     onChange={option => denyRuleToggle(option.value)}
+                     options={accessOptions}/>;
+
     const renderRegFilters = () => (
         <>
             <div className="filters">
                 {policy.data.attributes.map((attribute, index) =>
                     <Fragment key={index}>
                         <div className="deletable-attribute">
-                            {index === 0 &&
-                                <SelectField value={policy.data.denyRule ? accessOptions[1] : accessOptions[0]}
-                                             required={true}
-                                             className="select-access-rule"
-                                             disabled={hasRoleValuesUnavailable}
-                                             onChange={option => denyRuleToggle(option.value)}
-                                             options={accessOptions}/>
-                            }
+                            {index === 0 && renderAccessRuleSelect()}
                             {index !== 0 &&
                                 <SelectField
                                     value={policy.data.allAttributesMustMatch ? orOptions[0] : orOptions[1]}
@@ -530,7 +546,7 @@ export const PolicyForm = ({
                                          options={enumOptionsFor(attribute.name) || undefined}
                                          required={true}
                                          className="attribute-value"
-                                         error={!initial && isEmpty(attribute.value)}
+                                         error={!initial && isEmpty(attribute.value) && !(isEmpty(attribute.name) && cidrNotations.length > 0)}
                                          placeholder={I18n.t(`appAccess.permittedValues${!enumOptionsFor(attribute.name) ? "" : "Enum"}Placeholder`)}
                                          onChange={values => attributeValueChanged(values, index)}
                             />
@@ -557,14 +573,22 @@ export const PolicyForm = ({
                                                         I18n.t("forms.and"))
                                                 })}/>}
                     </Fragment>)}
-                {(!initial && policy.data.attributes.filter(attr => !isEmpty(attr.name) && !isEmpty(attr.value)).length === 0) &&
-                    <ErrorIndicator msg={I18n.t("policies.attributesRequired")}/>}
-                <div className="add-attribute-container">
-                    <Button variant="outline"
-                            onClick={() => attributeAdded({name: null})}>
-                        <span dangerouslySetInnerHTML={{__html: sanitize(I18n.t("appAccess.addAttributePlaceholder"))}}/>
-                    </Button>
-                </div>
+                {renderCidrEntries(index => index === 0 ?
+                    // Without attributes the first IP range row holds the Permit / Deny choice
+                    (isEmpty(policy.data.attributes) ? renderAccessRuleSelect() : <SelectField
+                        value={policy.data.allAttributesMustMatch ? orOptions[0] : orOptions[1]}
+                        required={true}
+                        className="select-access-rule"
+                        onChange={() => internalUpdatePolicy({allAttributesMustMatch: !policy.data.allAttributesMustMatch})}
+                        options={orOptions}/>) :
+                    <span className="cidr-separator">{I18n.t("forms.or").toLowerCase()}</span>,
+                    <>
+                        <span className="cidr-label">{I18n.t("appAccess.ipAddressLabel")}</span>
+                        <span className="conditional-options">{conditionalOptions[0].label}</span>
+                    </>)}
+                {(!initial && !hasValidAttributes() && cidrNotations.length === 0) &&
+                    <ErrorIndicator msg={I18n.t("policies.attributesOrIpRangeRequired")}/>}
+                {renderAddButtons(() => attributeAdded({name: null}))}
             </div>
 
             <InputField name={I18n.t("appAccess.denyEn")}
@@ -589,6 +613,59 @@ export const PolicyForm = ({
                 <ErrorIndicator adjustMargin={true}
                                 msg={I18n.t("forms.required", {name: I18n.t("appAccess.denyNl")})}/>}
         </>
+    );
+
+    // leadingElement(index) is rendered first in each IP range row, conditionElement after it
+    const renderCidrEntries = (leadingElement, conditionElement) =>
+        cidrNotations.map((cidr, index) =>
+            <div className="cidr-entry" key={`cidr-${index}`}>
+                <div className="cidr-inputs">
+                    {leadingElement(index)}
+                    {conditionElement}
+                    <div className="input-field-wrapper">
+                        <InputField value={cidr.ipAddress}
+                                    placeholder="192.168.1.0"
+                                    customClassName="ip-address-input-field"
+                                    onChange={e => cidrChanged(index, "ipAddress", e.target.value)}
+                                    onBlur={() => cidrBlurred(index)}
+                        />
+                        {cidr.ipInfo &&
+                            <div className="cidr-info">
+                                <span>{I18n.t("appAccess.ipAddress", {type: cidr.ipInfo.ipv4 ? "IPv4" : "IPv6"})}</span>
+                                <span>{I18n.t("appAccess.networkAddress")}: {cidr.ipInfo.networkAddress}</span>
+                                <span>{I18n.t("appAccess.broadcastAddress")}: {cidr.ipInfo.broadcastAddress}</span>
+                                <span>{I18n.t("appAccess.capacity")}: {cidr.ipInfo.capacity}</span>
+                            </div>}
+                    </div>
+                    <span>{I18n.t("appAccess.prefix")}</span>
+                    <InputField value={`${cidr.prefix}`}
+                                placeholder="24"
+                                customClassName="prefix-input-field"
+                                onChange={e => cidrChanged(index, "prefix", e.target.value)}
+                                onBlur={() => cidrBlurred(index)}
+                    />
+                    <Button variant="ghost" size="icon"
+                            onClick={() => cidrDeleted(index)}
+                    >
+                        <TrashIcon/>
+                    </Button>
+                </div>
+                {!isEmpty(cidrErrors[index]) &&
+                    <ErrorIndicator msg={cidrErrors[index]}/>
+                }
+            </div>);
+
+    const renderAddButtons = onAttributeAdded => (
+        <div className="add-buttons-row">
+            <Button variant="outline"
+                    onClick={onAttributeAdded}>
+                <span dangerouslySetInnerHTML={{__html: sanitize(`+ ${I18n.t("appAccess.addAttributePlaceholder")}`)}}/>
+            </Button>
+            <Button variant="outline"
+                    onClick={cidrAdded}>
+                <span dangerouslySetInnerHTML={{__html: sanitize(`+ ${I18n.t("appAccess.addIpRange")}`)}}/>
+            </Button>
+        </div>
     );
 
     const renderStepUpSettings = () => (
@@ -671,62 +748,15 @@ export const PolicyForm = ({
                                                         I18n.t("forms.and"))
                                                 })}/>}
                     </Fragment>)}
-                {/* CIDR notation entries */}
-                {loa.cidrNotations.map((cidr, index) =>
-                    <div className="cidr-entry" key={`cidr-${index}`}>
-                        <div className="cidr-inputs">
-                            <span>{I18n.t("appAccess.andIPAddress")}</span>
-                            <SelectField
-                                value={loa.negateCidrNotation ? negatedConditionalOptions[1] : negatedConditionalOptions[0]}
-                                required={true}
-                                className="conditional-options"
-                                onChange={() => internalUpdateLoa({negateCidrNotation: !loa.negateCidrNotation})}
-                                options={negatedConditionalOptions}/>
-                            <div className="input-field-wrapper">
-                                <InputField value={cidr.ipAddress}
-                                            placeholder="192.168.1.0"
-                                            customClassName="ip-address-input-field"
-                                            onChange={e => cidrChanged(index, "ipAddress", e.target.value)}
-                                            onBlur={() => cidrBlurred(index)}
-                                />
-                                {cidr.ipInfo &&
-                                    <div className="cidr-info">
-                                        <span>{I18n.t("appAccess.ipAddress", {type: cidr.ipInfo.ipv4 ? "IPv4" : "IPv6"})}</span>
-                                        <span>{I18n.t("appAccess.networkAddress")}: {cidr.ipInfo.networkAddress}</span>
-                                        <span>{I18n.t("appAccess.broadcastAddress")}: {cidr.ipInfo.broadcastAddress}</span>
-                                        <span>{I18n.t("appAccess.capacity")}: {cidr.ipInfo.capacity}</span>
-                                    </div>}
-                            </div>
-                            <span>{I18n.t("appAccess.prefix")}</span>
-                            <InputField value={`${cidr.prefix}`}
-                                        placeholder="24"
-                                        customClassName="prefix-input-field"
-                                        onChange={e => cidrChanged(index, "prefix", e.target.value)}
-                                        onBlur={() => cidrBlurred(index)}
-                            />
-                            <Button variant="ghost" size="icon"
-                                    onClick={() => cidrDeleted(index)}
-                            >
-                                <TrashIcon/>
-                            </Button>
-                        </div>
-                        {!isEmpty(cidrErrors[index]) &&
-                            <ErrorIndicator msg={cidrErrors[index]}/>
-                        }
+                {renderCidrEntries(() => <span>{I18n.t("appAccess.andIPAddress")}</span>,
+                    <SelectField
+                        value={loa.negateCidrNotation ? negatedConditionalOptions[1] : negatedConditionalOptions[0]}
+                        required={true}
+                        className="conditional-options"
+                        onChange={() => internalUpdateLoa({negateCidrNotation: !loa.negateCidrNotation})}
+                        options={negatedConditionalOptions}/>)}
 
-                    </div>)}
-
-                {/* Add buttons */}
-                <div className="add-buttons-row">
-                    <Button variant="outline"
-                            onClick={stepAttributeAdded}>
-                        <span dangerouslySetInnerHTML={{__html: sanitize(`+ ${I18n.t("appAccess.addAttributePlaceholder")}`)}}/>
-                    </Button>
-                    <Button variant="outline"
-                            onClick={cidrAdded}>
-                        <span dangerouslySetInnerHTML={{__html: sanitize(`+ ${I18n.t("appAccess.addIpRange")}`)}}/>
-                    </Button>
-                </div>
+                {renderAddButtons(stepAttributeAdded)}
             </div>
         </>
     );
