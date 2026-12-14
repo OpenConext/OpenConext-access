@@ -50,7 +50,7 @@ const nl: AppTranslation = {
         },
         tabs: {
             home: "Home",
-            about: "Over {{productName}}",
+            about: "Over",
             institutions: "Instellingen",
             applications: "Applicaties",
             stats: "Statistieken",

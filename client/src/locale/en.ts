@@ -50,7 +50,7 @@ const en: AppTranslation = {
         },
         tabs: {
             home: "Home",
-            about: "About {{productName}}",
+            about: "About",
             institutions: "Institutions",
             applications: "Applications",
             stats: "Statistics",
