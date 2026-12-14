@@ -1130,7 +1130,7 @@ const en: AppTranslation = {
     external: {
         invite: {
             title: "Roles",
-            description: "You currently manage roles in SURFconext Invite. In the future this will move to {{productName}}.",
+            description: "Roles are currently managed in SURFconext Invite. In the future this will move to {{productName}}.",
             link: "Open SURFconext Invite",
         },
         sram: {
