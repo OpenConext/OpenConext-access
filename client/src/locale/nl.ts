@@ -1592,7 +1592,7 @@ const nl: AppTranslation = {
         searchPlaceholder: "Zoek naar regels",
         newPolicy: "Nieuwe regel toevoegen",
         policyTypesPlaceholder: "Toegangsregels en MFA-regels",
-        defaultDenyDescription: "Je bent succesvol ingelogd, maar je hebt geen toegang tot deze dienst.",
+        defaultDenyDescription: "Je bent succesvol ingelogd, maar je hebt geen toegang tot deze applicatie.",
         policyChoices: {
             title: "Kies welk type regel je wilt maken",
             typeLabel: "Type",

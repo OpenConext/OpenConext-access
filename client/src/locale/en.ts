@@ -1592,7 +1592,7 @@ const en: AppTranslation = {
         searchPlaceholder: "Search for rules",
         newPolicy: "Add new rule",
         policyTypesPlaceholder: "Access rules and MFA rules",
-        defaultDenyDescription: "You have successfully signed in, but you do not have access to this service.",
+        defaultDenyDescription: "You have successfully signed in, but you do not have access to this application.",
         policyChoices: {
             title: "Choose which type of rule you want to create",
             typeLabel: "Type",
