@@ -1,53 +1,38 @@
 # Release notes
 
-## 0.2.1
+## 1.0.0
 
 ### Features
-- Contractual agreement moved from application level to organization level ([#724](https://github.com/OpenConext/OpenConext-access/issues/724)).
-- Promote memberships of existing users when they are upgraded to Institution Admin ([#799](https://github.com/OpenConext/OpenConext-access/issues/799)).
-- Automatically add new RPs/SPs to the `allowed` list of test IdPs on connection creation ([#814](https://github.com/OpenConext/OpenConext-access/issues/814)).
 
-### Improvements
-- Show a proper error modal instead of a blank screen when the user's IdP cannot be found or required attributes are missing ([#819](https://github.com/OpenConext/OpenConext-access/issues/819), [#820](https://github.com/OpenConext/OpenConext-access/issues/820)).
-- Impersonation no longer adds memberships to the impersonated user.
-- Defensive handling of the `enabled-apps` endpoint to prevent 404 errors.
-- Updated backend and frontend dependencies (Maven, npm, GitHub Actions).
-- Upgraded to Spring Boot 4.1.0
-- Removed the `schacHomeOrganization` of Organizations, including the database column ([#988](https://github.com/OpenConext/OpenConext-access/issues/988)).
+**Institution administrators and organization admins**
+1. Register and manage applications (SAML service providers and OIDC relying parties) for your institution.
+2. Import existing SAML metadata (URL or XML) to create an application quickly.
+3. Connect an application to identity providers in the test environment.
+4. Request production connections and disconnections through change requests, synced to SURFconext Manage.
+5. Migrate an existing SURFconext service to SURF Access.
+6. Manage attribute release (ARP), consent and level of assurance per application.
+7. Create access policies for applications, including step-up (LoA) policies with negated attributes and CIDR ranges.
+8. Use SURFconext Invite roles in policies, based on a roles summary of your institution.
+9. Reset the OIDC client secret of a connection.
+10. Manage your organization: contract status, contact details and its applications.
+11. Manage members with the roles Admin, Member and Guest, and give guests access to specific applications only.
+12. Invite colleagues by email, and resend or cancel invitations.
+13. Approve or reject join requests from users who want to join your organization.
+14. See open tasks (change requests and join requests) in one overview.
+15. View usage and login statistics per application and time frame.
+16. Browse the audit log to see who changed what and when.
 
-### Bug Fixes
-- Removed the non-functional 'Approve all' button for external organization members and guests ([#779](https://github.com/OpenConext/OpenConext-access/issues/779)).
-- Fixed empty Contract screen when creating a new application as eduID admin ([#824](https://github.com/OpenConext/OpenConext-access/issues/824)).
-- Fixed `LazyInitializationException` when loading organization memberships in the `/me` endpoint ([#822](https://github.com/OpenConext/OpenConext-access/issues/822)).
+**Members and guests**
+17. See the applications you have access to on a personal home page, limited to your role and application memberships.
+18. Request to join an organization or accept an invitation, and view your profile and memberships.
 
-## 0.2.0
+**SURF operators (super users)**
+19. Search across all organizations and applications.
+20. Impersonate users to reproduce issues and support institutions.
+21. Monitor the platform with a system dashboard, including cron jobs and cleanup.
+22. Handle user feedback and seed demo data.
 
-### Features
-- Feature toggle for test environment ([#790](https://github.com/OpenConext/OpenConext-access/issues/790))
-
-### Improvements
-- Use the SURF-CRM-ID for looking up the IdP of the user ([#796](https://github.com/OpenConext/OpenConext-access/issues/796))
-
-## 0.1.1
-
-### Features
-- Added support for multiple external and owner schacHomeOrganizations in server configuration ([#756](https://github.com/OpenConext/OpenConext-access/issues/756), [#752](https://github.com/OpenConext/OpenConext-access/issues/752)).
-- Added 'Other' contact person type for applications.
-- Added telephone column to the Contracts overview ([#724](https://github.com/OpenConext/OpenConext-access/issues/724)).
-
-### Improvements
-- Added required field indicators for Protocol and Redirect URLs in Connection settings ([#641](https://github.com/OpenConext/OpenConext-access/issues/641)).
-- Improved the 'Approve' header in the Join Request management dialog.
-- Enhanced styling and responsiveness for Contracts and Monitoring pages.
-- Updated translations for Dutch and English.
-- Automated dependency updates for backend and frontend libraries.
-
-### Bug Fixes
-- Added validation to prevent the technical contact from being identical to the administrative contact ([#760](https://github.com/OpenConext/OpenConext-access/issues/760)).
-- Fixed a bug where external user schacHomeOrganizations were not correctly normalized when creating organizations ([#767](https://github.com/OpenConext/OpenConext-access/issues/767)).
-- Corrected CSS variable definitions in global styles ([#772](https://github.com/OpenConext/OpenConext-access/issues/772)).
-- Fixed layout issues and accessibility in the User Feedback widget ([#761](https://github.com/OpenConext/OpenConext-access/issues/761)).
-
-
-## 0.1.0
-Initial release with basic functionality and styling.
+**All users**
+23. Sign in with SURFconext, with automatic account and institution provisioning.
+24. Use the interface in English or Dutch, and receive email notifications in your own language.
+25. Read the release notes and the privacy statement in the application, and view public platform statistics without signing in.
