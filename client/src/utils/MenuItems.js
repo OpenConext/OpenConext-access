@@ -69,7 +69,7 @@ export const allMenuGroups = [
         items: [
             {
                 name: mainMenuItems.policies,
-                path: "/policies/overview",
+                path: "/rules/overview",
                 Logo: PolicyIcon
             },
             {

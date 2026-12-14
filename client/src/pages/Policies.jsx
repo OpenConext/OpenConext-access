@@ -54,7 +54,7 @@ const Policies = () => {
     }, [user, currentOrganization]);
 
     //The URL is the source of truth for which view is shown, so the browser back button and the breadcrumb work.
-    const toPolicyDetail = policyIdentifier => navigate(`/policies/details/${policyIdentifier}`);
+    const toPolicyDetail = policyIdentifier => navigate(`/rules/details/${policyIdentifier}`);
 
     const openPolicyDetail = (policyIdentifier, allPolicies = policies, serviceProviderEntityId = null) => {
         setShowPolicyOverview(false);
@@ -125,7 +125,7 @@ const Policies = () => {
             setShowPolicyDetails(false);
             setShowPolicyOverview(true);
         }
-        const rulesCrumb = {path: "/policies/overview", value: I18n.t("navigation.policies"), menuItemName: mainMenuItems.policies};
+        const rulesCrumb = {path: "/rules/overview", value: I18n.t("navigation.policies"), menuItemName: mainMenuItems.policies};
         useAppStore.setState({
             breadcrumbPaths: [
                 {path: "/home", value: I18n.t("breadCrumb.access"), menuItemName: mainMenuItems.home},
@@ -149,7 +149,7 @@ const Policies = () => {
         getPolicyByIdentityProvider(currentOrganization.id)
             .then(res => {
                 setPolicies(sortPolicies(res));
-                navigate("/policies/overview");
+                navigate("/rules/overview");
                 setShowPolicyOverview(true);
                 setShowPolicyDetails(false);
                 setLoading(false);

@@ -423,7 +423,7 @@ export const PolicyForm = ({
                     setFlash(I18n.t(`appAccess.flash.${isExistingPolicy ? "updated" : "created"}`, {name: res.data.name}));
                     if (returnToApplication) {
                         // Came from the application detail page (not the policies overview) -
-                        // go back there instead of to /policies/overview, landing on the tab
+                        // go back there instead of to /rules/overview, landing on the tab
                         // that manages this policy type (step-up policies live under Assurance).
                         navigate(`/application-detail/${returnToApplication.manageType}/${returnToApplication.manageId}/access`);
                     } else {

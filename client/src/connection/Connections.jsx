@@ -517,7 +517,7 @@ export const Connections = ({
                         action: () => {
                             setConfirmation({open: false});
                             if (policyWriteAccess) {
-                                navigate(`/policies?service=${policyServiceProvider(policiesRes)}`)
+                                navigate(`/rules?service=${policyServiceProvider(policiesRes)}`)
                             }
                         },
                         question: null,

@@ -495,7 +495,7 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
         window.location.href = withCrossAppParams(`${stripInvitePath(config.invite)}/roles/roles/${role.id}/guests`, currentOrganization?.id);
     }
 
-    // Carries enough context back through /policies for PolicyForm to show a
+    // Carries enough context back through /rules for PolicyForm to show a
     // "back to application" link and for a new rule to be pre-scoped to this SP.
     const policyReturnParams = () => new URLSearchParams({
         manageType,
@@ -513,12 +513,12 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
         useAppStore.setState({activeMenuItem: mainMenuItems.policies});
         const params = policyReturnParams();
         params.set("entityId", serviceProvider.data.entityid);
-        navigate(`/policies/details/${policyType}?${params.toString()}`);
+        navigate(`/rules/details/${policyType}?${params.toString()}`);
     };
 
     const navigateToEditPolicy = policy => {
         useAppStore.setState({activeMenuItem: mainMenuItems.policies});
-        navigate(`/policies/details/${policy.id}?${policyReturnParams().toString()}`);
+        navigate(`/rules/details/${policy.id}?${policyReturnParams().toString()}`);
     };
 
     const renderRoleCard = (role, index) => (

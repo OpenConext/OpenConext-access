@@ -64,7 +64,7 @@ export const ApplicationConnectionHeader = ({tabs, application, user, currentOrg
                         action: () => {
                             setConfirmation({open: false});
                             if (policyWriteAccess) {
-                                navigate(`/policies?service=${policyServiceProvider(policiesRes)}`)
+                                navigate(`/rules?service=${policyServiceProvider(policiesRes)}`)
                             }
                         },
                         question: null,
