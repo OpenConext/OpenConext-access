@@ -260,7 +260,7 @@
         }
     }
 
-    .what-can-you-do, .getting-started, .activity {
+    .what-can-you-do, .getting-started, .add-application, .activity {
         display: flex;
         flex-direction: column;
         gap: 32px;
@@ -423,6 +423,64 @@
             .getting-started-body [data-slot="button"] {
                 width: 100%;
             }
+        }
+    }
+
+    .free-badge {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background-color: var(--background-info, #053eaa);
+        color: var(--foreground-on-info, #fff);
+    }
+
+    .add-application-intro {
+        color: var(--foreground-subtle, var(--muted-foreground));
+        font-size: var(--text-lg-font-size);
+        line-height: 28px;
+    }
+
+    .add-application-steps {
+        display: flex;
+        gap: 24px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        @media (max-width: $mobile-width) {
+            flex-direction: column;
+        }
+    }
+
+    .add-application-step {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 24px;
+        background-color: var(--card);
+        border: 1px solid var(--border, #d6d3d1);
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+
+        .step-badge {
+            background-color: var(--background-success-subtle);
+            color: var(--foreground);
+        }
+
+        h3 {
+            color: var(--card-foreground);
+            font-size: 24px;
+            line-height: 32px;
+            font-weight: 600;
+        }
+
+        p {
+            color: var(--foreground-subtle, var(--muted-foreground));
+            font-size: 18px;
+            line-height: 28px;
         }
     }
 

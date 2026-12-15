@@ -26,7 +26,7 @@ const nl: AppTranslation = {
             stats: {
                 applications: "Applicaties",
                 institutions: "Instellingen",
-                login: "Logins {{currentYear}}",
+                login: "Login voor alles",
             },
         },
         loginInfo: {
@@ -90,8 +90,20 @@ const nl: AppTranslation = {
                 cta: "Inloggen via je instelling",
             },
         },
+        addApplication: {
+            title: "Zo voeg je jouw applicatie toe",
+            intro: "In vier stappen staat je applicatie in de app-catalogus, klaar om door onderwijs- en onderzoeksinstellingen te worden geactiveerd.",
+            step: "Stap {{number}}",
+            steps: [
+                {title: "Log in met eduID", description: "Maak een eduID-account aan of log in met je bestaande account. Dat is gratis."},
+                {title: "Voeg je applicatie toe", description: "Geef je applicatie een naam en beschrijving en kies hoe je hem koppelt: OpenID Connect of SAML."},
+                {title: "Teken het contract", description: "Voordat je applicatie live kan, teken je eerst het contract. Daarna zet je de applicatie live in de app-catalogus."},
+                {title: "Deel met instellingen", description: "Zet je applicatie in de app-catalogus. Instellingen activeren hem zelf en jij ziet welke instellingen hem gebruiken."},
+            ],
+        },
         demoOnly: {
             comingSoon: "Binnenkort beschikbaar",
+            free: "Gratis",
             heroCta: "Probeer {{productName}} alvast uit in de demo-omgeving",
             providers: {
                 info: [

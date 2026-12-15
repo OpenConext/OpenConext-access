@@ -26,7 +26,7 @@ const pt: AppTranslation = {
             stats: {
                 applications: "Aplicações",
                 institutions: "Instituições",
-                login: "Inícios de sessão {{currentYear}}",
+                login: "One login for everything TODO",
             },
         },
         loginInfo: {
@@ -90,8 +90,32 @@ const pt: AppTranslation = {
                 cta: "Iniciar sessão através da sua instituição",
             },
         },
+        addApplication: {
+            title: "How to add your application TODO",
+            intro: "In four steps your application is in the app catalogue, ready to be activated by education and research institutions. TODO",
+            step: "Step {{number}} TODO",
+            steps: [
+                {
+                    title: "Sign in with eduID TODO",
+                    description: "Create an eduID account or sign in with your existing account. It's free. TODO",
+                },
+                {
+                    title: "Add your application TODO",
+                    description: "Give your application a name and description and choose how to connect it: OpenID Connect or SAML. TODO",
+                },
+                {
+                    title: "Sign the contract TODO",
+                    description: "Before your application can go live, you first sign the contract. Then you publish the application in the app catalogue. TODO",
+                },
+                {
+                    title: "Share with institutions TODO",
+                    description: "Publish your application in the app catalogue. Institutions activate it themselves and you see which institutions use it. TODO",
+                }
+            ],
+        },
         demoOnly: {
             comingSoon: "Coming soon TODO",
+            free: "Free TODO",
             heroCta: "Try {{productName}} in the demo environment now TODO",
             providers: {
                 info: [

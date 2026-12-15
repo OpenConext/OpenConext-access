@@ -1,7 +1,7 @@
 import './Home.scss';
-import React, {useEffect, useState} from "react";
+import React, {useEffect} from "react";
 import I18n, {tArray} from "../locale/I18n";
-import {Button, Spinner} from "@surfnet/curve-react";
+import {Badge, Button} from "@surfnet/curve-react";
 import {useAppStore} from "../stores/AppStore.js";
 import {sanitize} from "../utils/Utils";
 import {login} from "../utils/Login.js";
@@ -13,7 +13,6 @@ const providersImage = new URL("../icons/landing/home_start_provider.svg", impor
 const institutionsImage = new URL("../icons/landing/home_start_institution.svg", import.meta.url).href;
 import {ArrowDownIcon, ArrowRightIcon} from "@phosphor-icons/react";
 import PublicStats from "./PublicStats.jsx";
-import {loginTimeFrame} from "../api/index.js";
 
 const GETTING_STARTED_SECTION_ID = "getting-started";
 const TRY_DEMO_SECTION_ID = "try-demo";
@@ -35,26 +34,6 @@ export const Home = () => {
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, []);
-
-    const [loginData, setLoginData] = useState(null);
-    const [loadingLogins, setLoadingLogins] = useState(true);
-
-    useEffect(() => {
-        // Last 5 years, one point per year; only the current-year total is used for the hero stat
-        const year = new Date().getFullYear();
-        const from = new Date(year - 4, 0, 1).getTime() / 1000;
-        const to = new Date(year + 1, 0, 1).getTime() / 1000;
-        loginTimeFrame(from, to, "year", "", "", false)
-            .then(data => setLoginData(Array.isArray(data) ? data : [data]))
-            .catch(() => setLoginData(null))
-            .finally(() => setLoadingLogins(false));
-    }, []);
-
-    const currentYear = new Date().getFullYear();
-    // Timestamps are ms-epoch, but values below 1e12 are seconds
-    const loginsCount = (loginData || [])
-        .filter(d => new Date(d.time < 1e12 ? d.time * 1000 : d.time).getFullYear() === currentYear)
-        .reduce((sum, d) => sum + (d.count_user_id || 0), 0);
 
     const demoOnly = config.demoLoginOnly;
     const applicationsCount = (config.stats.saml20_sp || 0) + (config.stats.oidc10_rp || 0);
@@ -92,10 +71,8 @@ export const Home = () => {
                                 <p className="hero-stat-label">{I18n.t("landing.hero.stats.institutions")}</p>
                             </div>
                             <div className="hero-stat">
-                                <p className="hero-stat-number">
-                                    {loadingLogins ? <Spinner className="size-8"/> : loginsCount.toLocaleString(I18n.locale)}
-                                </p>
-                                <p className="hero-stat-label">{I18n.t("landing.hero.stats.login", {currentYear})}</p>
+                                <p className="hero-stat-number">1</p>
+                                <p className="hero-stat-label">{I18n.t("landing.hero.stats.login")}</p>
                             </div>
                         </div>
                         {demoOnly ?
@@ -155,6 +132,7 @@ export const Home = () => {
                         <div className="getting-started-card">
                             <div className="getting-started-image" aria-hidden="true">
                                 {demoOnly && <span className="coming-soon">{I18n.t("landing.demoOnly.comingSoon")}</span>}
+                                {!demoOnly && <Badge className="free-badge">{I18n.t("landing.demoOnly.free")}</Badge>}
                                 <img src={providersImage} alt="" loading="lazy"/>
                             </div>
                             <div className="getting-started-body">
@@ -183,6 +161,18 @@ export const Home = () => {
                             </div>
                         </div>
                     </div>
+                </section>
+
+                <section className="add-application">
+                    <h2>{I18n.t("landing.addApplication.title")}</h2>
+                    <p className="add-application-intro">{I18n.t("landing.addApplication.intro")}</p>
+                    <ol className="add-application-steps">
+                        {[0, 1, 2, 3].map(index => <li key={index} className="add-application-step">
+                            <Badge className="step-badge">{I18n.t("landing.addApplication.step", {number: index + 1})}</Badge>
+                            <h3>{I18n.t(`landing.addApplication.steps.${index}.title`)}</h3>
+                            <p>{I18n.t(`landing.addApplication.steps.${index}.description`)}</p>
+                        </li>)}
+                    </ol>
                 </section>
 
                 <section className="try-demo" id={TRY_DEMO_SECTION_ID}>
