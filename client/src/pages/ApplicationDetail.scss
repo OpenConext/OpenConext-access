@@ -349,7 +349,7 @@ div.application-detail-container {
     }
     p.zero-state {
         margin: 15px 0;
-        color: var(--base-muted-foreground, #525252);
+        color: var(--muted-foreground);
         font-style: italic;
     }
     // Shared by the Access tab's collapsible policy/role accordions and the
@@ -484,7 +484,7 @@ div.application-detail-container {
         }
 
         .green {
-            color: var(--success-subtle-foreground);
+            color: var(--foreground-success);
         }
 
         .app-access-decentral {

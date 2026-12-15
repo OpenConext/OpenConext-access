@@ -46,7 +46,7 @@ const StatsLineChart = ({data, labels, showUnique = true, fluent = false, maxXTi
         return null;
     }
 
-    const blue = resolveColor("--info-hover", "#053eaa");
+    const blue = resolveColor("--background-info-hover", "#053eaa");
     const green = resolveColor("--primary", "#00d37f");
 
     const pointRadius = fluent ? 0 : 5;

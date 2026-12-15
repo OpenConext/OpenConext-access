@@ -149,14 +149,15 @@ $width-percentage: 75%;
 
             p.scoped-value-disclaimer {
                 margin: 8px 0;
-                color: var(--base-muted-foreground, #525252);
+                color: var(--muted-foreground);
                 font-size: var(--text-sm-font-size, 16px);
             }
 
             div.attributes {
                 border-radius: var(--border-radius-rounded-xl, 14px);
-                border: var(--border-width-border, 1px) solid var(--custom-foreground-10, rgba(10, 10, 10, 0.10));
-                background: var(--base-card, #FFF);
+                border: var(--border-width-border, 1px) solid var(--border, rgba(10, 10, 10, 0.10));
+                background: var(--card, #FFF);
+                color: var(--card-foreground, inherit);
 
                 /* shadow/xs */
                 box-shadow: var(--shadow-xs-offset-x, 0) var(--shadow-xs-offset-y, 1px) var(--shadow-xs-blur-radius, 2px) var(--shadow-xs-spread-radius, 0) var(--shadow-xs-color, rgba(0, 0, 0, 0.05));
@@ -606,8 +607,9 @@ $width-percentage: 75%;
     align-self: stretch;
 
     border-radius: var(--border-radius-rounded-lg, 10px);
-    border: 1px solid var(--base-sidebar-border, #D6D3D1);
-    background: var(--base-card, #FFF);
+    border: 1px solid var(--border, #D6D3D1);
+    background: var(--card, #FFF);
+    color: var(--card-foreground, inherit);
 
     /* shadow/xs */
     box-shadow: var(--shadow-xs-offset-x, 0) var(--shadow-xs-offset-y, 1px) var(--shadow-xs-blur-radius, 2px) var(--shadow-xs-spread-radius, 0) var(--shadow-xs-color, rgba(0, 0, 0, 0.05));

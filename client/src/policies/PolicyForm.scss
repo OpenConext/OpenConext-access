@@ -143,7 +143,7 @@
         .filters {
             @include gray-panel;
             border-radius: var(--border-radius-rounded-2xl, 18px);
-            border: 1px solid var(--base-border, #D6D3D1);
+            border: 1px solid var(--border);
 
             @include cidr-entries;
 
@@ -234,7 +234,7 @@
     .step-up-settings {
         @include gray-panel;
         border-radius: var(--border-radius-rounded-2xl, 18px);
-        border: 1px solid var(--base-border, #D6D3D1);
+        border: 1px solid var(--border);
 
         .loa-selector-row {
             display: flex;

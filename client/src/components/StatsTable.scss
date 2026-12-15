@@ -195,10 +195,10 @@
         }
 
         &.blue .row-bar {
-            background-color: var(--info-hover);
+            background-color: var(--background-info-hover);
 
             .row-name {
-                color: var(--info-foreground, white);
+                color: white;
             }
         }
 
