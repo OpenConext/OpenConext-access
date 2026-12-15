@@ -59,12 +59,17 @@
             }
         }
 
+        //The illustrations are drawn for a 120px high slot of 200px, they are never scaled up
         .illustration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 100%;
+            height: 200px;
 
             svg {
                 display: block;
-                width: 100%;
+                max-width: 100%;
                 height: auto;
             }
         }
@@ -87,6 +92,17 @@
 
         .apps-count-badge {
             flex-shrink: 0;
+        }
+
+        // Only a few tiles: keep the width of a tile as it is with three tiles on a wide screen
+        &.zero-state {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+
+            .welcome-card {
+                flex: 0 1 440px;
+            }
         }
 
         .link-blue {

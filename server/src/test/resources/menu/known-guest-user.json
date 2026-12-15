@@ -1,5 +1,5 @@
 {
-  "menuItems": ["catalogue", "serviceDesk", "yourApps"],
+  "menuItems": ["home", "catalogue", "serviceDesk", "yourApps"],
   "organizations": [
     {"id": 1, "name": "ShareLogics", "manageIdentifier": "7"}
   ],

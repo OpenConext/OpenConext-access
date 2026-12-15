@@ -152,11 +152,9 @@ public class MenuService {
 
     private List<String> menuItemsForUser(User user, Organization currentOrganization) {
         if (currentOrganization == null) {
-            //Without an organization there is no other landing page than the home. Roles in Invite don't depend on
-            //an organization in Access, e.g. external users with a pending join request: the item is removed for
-            //users without Invite roles (except super users)
+            //Roles in Invite don't depend on an organization in Access, e.g. external users with a pending join
+            //request: the item is removed for users without Invite roles (except super users)
             List<String> items = commonMenuItems();
-            items.add(0, HOME);
             items.add(INVITE);
             return items;
         }
@@ -169,9 +167,9 @@ public class MenuService {
             StringUtils.hasText(currentOrganization.getManageIdentifier()));
     }
 
-    //Every user has access to the catalogue and help menu items
+    //Every user has access to the home, catalogue and help menu items
     private List<String> commonMenuItems() {
-        List<String> items = new ArrayList<>(List.of(CATALOGUE, SERVICE_DESK));
+        List<String> items = new ArrayList<>(List.of(HOME, CATALOGUE, SERVICE_DESK));
         if (!config.isFeedbackWidgetEnabled()) {
             items.add(FEEDBACK);
         }
@@ -183,19 +181,12 @@ public class MenuService {
         boolean onlyGuest = !authorities.isEmpty() && authorities.stream().allMatch(a -> a == Authority.GUEST);
         if (onlyGuest) {
             items.add(YOUR_APPS);
-            if (superUser) {
-                items.add(0, HOME);
-            }
             return items;
         }
         boolean isMember = authorities.contains(Authority.MEMBER);
         boolean isAdmin = authorities.contains(Authority.ADMIN);
         if (isMember || isAdmin) {
             items.addAll(List.of(IDP, USERS, YOUR_APPS));
-        }
-        //Only the admins and members of an institution have a home, all others land on their apps
-        if ((isMember || isAdmin) && isInstitution || superUser) {
-            items.add(0, HOME);
         }
         if (isInstitution) {
             items.addAll(List.of(ACCESSIBLE_APPS, INVITE, SRAM));

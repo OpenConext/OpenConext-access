@@ -206,7 +206,8 @@ const en: AppTranslation = {
         appsCount: "{{count}} apps",
         appsYouManage: "Apps you manage",
         rolesYouManage: "Roles you manage",
-        toMyApps: "Go to my apps",
+        toMyApps: "Para as minhas aplicações TODO",
+        addApp: "Add app",
         toRoles: "Go to roles",
         usersCount: "{{count}} users",
         openTasks: {
@@ -224,7 +225,7 @@ const en: AppTranslation = {
         },
         addApps: {
             title: "Publish app(s)",
-            description: "Add your app(s) to the app catalogue to make them available to institutions.",
+            description: "Add your app(s) to SURF Access and share them with education and research institutions.",
             action: "To my apps",
         },
         discoverApps: {

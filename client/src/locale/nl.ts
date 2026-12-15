@@ -206,7 +206,8 @@ const nl: AppTranslation = {
         appsCount: "{{count}} apps",
         appsYouManage: "Apps die je beheert",
         rolesYouManage: "Rollen die je beheert",
-        toMyApps: "Naar mijn apps",
+        toMyApps: "Para as minhas aplicações TODO TODO",
+        addApp: "App toevoegen",
         toRoles: "Naar rollen",
         usersCount: "{{count}} gebruikers",
         openTasks: {
@@ -224,7 +225,7 @@ const nl: AppTranslation = {
         },
         addApps: {
             title: "Apps publiceren",
-            description: "Voeg jouw applicaties toe aan de app-catalogus en deel ze met onderwijs- en onderzoeksinstellingen.",
+            description: "Voeg jouw applicaties toe aan SURF Access en deel ze met onderwijs- en onderzoeksinstellingen.",
             action: "Naar mijn apps",
         },
         discoverApps: {

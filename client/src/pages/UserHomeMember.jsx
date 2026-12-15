@@ -7,10 +7,10 @@ import {ArrowRightIcon, CaretRightIcon} from "@phosphor-icons/react";
 import I18n from "../locale/I18n";
 import {useAppStore} from "../stores/AppStore";
 import {isEmpty} from "../utils/Utils.js";
-import {hasApplicationWriteAccess} from "../utils/Permissions.js";
+import {hasApplicationWriteAccess, hasCreateApplicationAccess} from "../utils/Permissions.js";
 import {applicationPath, convertServerApplicationToClient, roleApplicationNames} from "../utils/Application.js";
 import {inviteRoleHref, inviteRolesHref, mainMenuItems} from "../utils/MenuItems.js";
-import {myRoles, organizationApplicationsById} from "../api/index.js";
+import {organizationApplicationsById} from "../api/index.js";
 import {ApplicationStatusBadge} from "../components/ApplicationStatusBadge.jsx";
 import {AppLogo} from "../components/AppLogo.jsx";
 import UserHome from "./UserHome.jsx";
@@ -20,25 +20,27 @@ const MAX_ROLE_APPLICATIONS = 2;
 const SectionHeader = ({title, buttonLabel, buttonLink, onClick}) => (
     <div className="section-header">
         <h2>{title}</h2>
-        <Button size="sm" nativeButton={false} render={
-            <Link to={buttonLink} onClick={onClick}>
-                {buttonLabel}
-                <ArrowRightIcon/>
-            </Link>
-        }/>
+        {buttonLabel &&
+            <Button size="sm" nativeButton={false} render={
+                <Link to={buttonLink} onClick={onClick}>
+                    {buttonLabel}
+                    <ArrowRightIcon/>
+                </Link>
+            }/>}
     </div>
 );
 
 const UserHomeMember = () => {
 
-    const {user, currentOrganization, config} = useAppStore(useShallow(state => ({
+    //The roles are fetched by UserHome and null until they are
+    const {user, currentOrganization, config, roles} = useAppStore(useShallow(state => ({
         user: state.user,
         currentOrganization: state.currentOrganization,
-        config: state.config
+        config: state.config,
+        roles: state.roles
     })));
 
     const [apps, setApps] = useState(null);
-    const [roles, setRoles] = useState(null);
 
     useEffect(() => {
         useAppStore.setState({
@@ -53,19 +55,15 @@ const UserHomeMember = () => {
                 .filter(application => hasApplicationWriteAccess(user, application))
                 .sort((a1, a2) => a1.name.toLowerCase().localeCompare(a2.name.toLowerCase()))))
             .catch(() => setApps([]));
-        //Invite can be unavailable, the home page must not depend on it
-        myRoles()
-            .then(res => setRoles(res || []))
-            .catch(() => setRoles([]));
     }, [currentOrganization.id, user]);
 
     if (apps === null || roles === null) {
         return <div className="loading-container"><Spinner className="size-8"/></div>
     }
 
-    //Nothing to manage, so the same tiles as for the administrators
+    //Nothing to manage, so the zero state with the tiles to get started
     if (isEmpty(apps) && isEmpty(roles)) {
-        return <UserHome/>;
+        return <UserHome zeroState={true}/>;
     }
 
     const rolesHref = inviteRolesHref(config, currentOrganization.id);
@@ -102,8 +100,8 @@ const UserHomeMember = () => {
             </div>
             <section>
                 <SectionHeader title={I18n.t("userHome.appsYouManage")}
-                               buttonLabel={I18n.t("userHome.toMyApps")}
-                               buttonLink={`/organization/${currentOrganization.id}`}
+                               buttonLabel={hasCreateApplicationAccess(user, currentOrganization) ? I18n.t("userHome.addApp") : null}
+                               buttonLink="/application/new"
                                onClick={() => setActiveMenuItem(mainMenuItems.yourApps)}/>
                 <div className="items">
                     {apps.map(application =>

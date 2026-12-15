@@ -20,6 +20,8 @@ const tabNames = ["team", "invitations", "joins"]
 export const UserManagement = ({refreshUser}) => {
     const user = useAppStore(state => state.user);
     const config = useAppStore(state => state.config);
+    //The roles in Invite are fetched by UserHome, null until they are
+    const roles = useAppStore(state => state.roles);
 
     const {tab = "team"} = useParams();
     const {organizationId} = useParams();
@@ -28,7 +30,7 @@ export const UserManagement = ({refreshUser}) => {
     const [organization, setOrganization] = useState({});
     const [currentUserAuthority, setCurrentUserAuthority] = useState({});
     const [currentTab, setCurrentTab] = useState(tab);
-    const [hasRoles, setHasRoles] = useState(false);
+    const hasRoles = !isEmpty(roles);
     const navigate = useNavigate();
 
     const fetchOrganization = useCallback(() => {
@@ -67,12 +69,14 @@ export const UserManagement = ({refreshUser}) => {
         }
     }, [fetchOrganization, navigate, organizationId]);
 
+    //Normally fetched by UserHome, but this page can be opened directly. Invite can be unavailable, the alert is only a hint
     useEffect(() => {
-        //Invite can be unavailable, the alert is only a hint
-        myRoles()
-            .then(res => setHasRoles(!isEmpty(res)))
-            .catch(() => setHasRoles(false));
-    }, []);
+        if (roles === null) {
+            myRoles()
+                .then(res => useAppStore.setState({roles: res || []}))
+                .catch(() => useAppStore.setState({roles: []}));
+        }
+    }, [roles]);
 
     const tabChanged = name => {
         setCurrentTab(name);

@@ -33,10 +33,10 @@ export const useAppStore = create(set => ({
     impersonator: null,
     csrfToken: null,
     startImpersonation: otherUser => {
-        set(state => ({impersonator: state.user, user: otherUser}));
+        set(state => ({impersonator: state.user, user: otherUser, roles: null}));
     },
     stopImpersonation: () => {
-        set(state => ({impersonator: null, user: state.impersonator}));
+        set(state => ({impersonator: null, user: state.impersonator, roles: null}));
     },
     flash: {msg: "", className: "hide", type: "info"},
     setFlash: (message, type) => {
@@ -67,6 +67,8 @@ export const useAppStore = create(set => ({
     menuItems: [],
     //{name: "ShareWorks"}
     currentOrganization: {name: ""},
+    //The roles of the user in Invite, null until fetched (see UserHome). Invite can be unavailable, then it is []
+    roles: null,
     arp: {},
     privacy: [],
     allowedAttributes: []

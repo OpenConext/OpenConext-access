@@ -100,12 +100,7 @@ const Organization = () => {
                     }
 
                 }).catch(() => {
-                //Without a home (see HomeSwitch) navigating to /home would redirect back to this page, resulting in a loop
-                if (useAppStore.getState().menuItems.includes(mainMenuItems.home)) {
-                    navigate("/home");
-                } else {
-                    setLoading(false);
-                }
+                navigate("/home");
             });
         }
     }, [navigate, organizationId, user]);

@@ -14,11 +14,13 @@ import WelcomeSetupAccess from "../icons/figma/welcome-setup-access.svg";
 import WelcomeWaiting from "../icons/figma/welcome-waiting.svg";
 import {getParameterByName} from "../utils/QueryParameters.js";
 import {scopeServiceProviders} from "../utils/Manage.js";
-import {authorities, hasCreateApplicationAccess} from "../utils/Permissions.js";
+import {authorities, currentUserMembershipAuthority, hasCreateApplicationAccess} from "../utils/Permissions.js";
 import OpenTasks from "./OpenTasks.jsx";
-import {applicationsCountByOrganization, publicServiceProviders} from "../api/index.js";
+import {applicationsCountByOrganization, myRoles, publicServiceProviders} from "../api/index.js";
+import UserHomeMember from "./UserHomeMember.jsx";
 
-const UserHome = () => {
+//zeroState: the home of a user without apps (or roles) to manage, see UserHomeMember
+const UserHome = ({zeroState = false}) => {
 
     const {user, currentOrganization, config} = useAppStore(useShallow(state => ({
         config: state.config,
@@ -41,25 +43,40 @@ const UserHome = () => {
 
     const isVendor = isEmpty(currentOrganization?.manageIdentifier);
     const maySeeAccessibleApps = hasCreateApplicationAccess(user, currentOrganization);
+    //Only the admins of an institution get the tiles and the open tasks (and users without an organization), all others
+    //(members, guests and everyone in an external organisation) get the apps and roles they manage
+    const membership = (user.organizationMemberships || []).find(m => m.organization.id === currentOrganization?.id);
+    const isInstitutionAdmin = !isVendor && currentUserMembershipAuthority(user, membership) === authorities.ADMIN;
+    const delegateToMember = !zeroState && !isEmpty(currentOrganization?.id) && !isInstitutionAdmin;
     //The open tasks are only for institution admins, they are the only ones who can handle them
-    const isOrgAdmin = !isEmpty(currentOrganization?.id) && (user.superUser || (user.organizationMemberships || [])
+    const isOrgAdmin = !zeroState && !isEmpty(currentOrganization?.id) && (user.superUser || (user.organizationMemberships || [])
         .some(m => m.authority === authorities.ADMIN && m.organization.id === currentOrganization.id));
 
+    //The roles in Invite are fetched for every user, the zero state is rendered by UserHomeMember which has them already.
+    //Invite can be unavailable, the home page must not depend on it
     useEffect(() => {
-        if (newLocation === null) {
+        if (!zeroState) {
+            myRoles()
+                .then(res => useAppStore.setState({roles: res || []}))
+                .catch(() => useAppStore.setState({roles: []}));
+        }
+    }, [zeroState, user]);
+
+    useEffect(() => {
+        if (newLocation === null && !delegateToMember) {
             useAppStore.setState({
                 breadcrumbPaths: [
                     {path: "/home", value: I18n.t("breadCrumb.home"), menuItemName: mainMenuItems.home}
                 ]
             });
         }
-    }, [newLocation]);
+    }, [newLocation, delegateToMember]);
 
     //Fetched asynchronously - the page renders immediately and each badge shows a
     //Spinner in the meantime, so this must not block the initial render.
     useEffect(() => {
-        if (newLocation === null) {
-            if (currentOrganization?.id) {
+        if (newLocation === null && !delegateToMember) {
+            if (currentOrganization?.id && !zeroState) {
                 applicationsCountByOrganization(currentOrganization.id).then(setAppsCount);
             }
             //The counts must equal the number of apps in the overviews, so apply the same scoping to the same data.
@@ -73,6 +90,9 @@ const UserHome = () => {
 
     if (newLocation !== null) {
         return <Navigate to={newLocation} replace/>;
+    }
+    if (delegateToMember) {
+        return <UserHomeMember/>;
     }
 
     const setActiveMenuItemState = menuItem => {
@@ -124,9 +144,10 @@ const UserHome = () => {
                             <ArrowRightIcon/>
                         </Link>
                     }/>
-                    <Badge className={`apps-count-badge ${badgeColorClass}`}>
-                        {count === null ? <Spinner/> : I18n.t("userHome.appsCount", {count})}
-                    </Badge>
+                    {count !== undefined &&
+                        <Badge className={`apps-count-badge ${badgeColorClass}`}>
+                            {count === null ? <Spinner/> : I18n.t("userHome.appsCount", {count})}
+                        </Badge>}
                 </div>
             </CardContent>
         </Card>
@@ -142,10 +163,12 @@ const UserHome = () => {
                 <div className="waiting-illustration" aria-hidden="true">
                     <WelcomeWaiting/>
                 </div> :
-            <div className="info-container">
-                {currentOrganization?.id && welcomeCard("addApps", WelcomeAddApps, mainMenuItems.yourApps, `/organization/${currentOrganization.id}`, "link-green", "badge-green", appsCount)}
-                {welcomeCard("discoverApps", WelcomeDiscoverApps, mainMenuItems.catalogue, "/catalogue", "link-blue", "badge-blue", discoverAppsCount)}
-                {(!isVendor && maySeeAccessibleApps) && welcomeCard("setupAccess", WelcomeSetupAccess, mainMenuItems.accessibleApps, "/accessible-apps", "link-purple", "badge-purple", connectedAppsCount)}
+            <div className={`info-container${zeroState ? " zero-state" : ""}`}>
+                {/*Nothing to count in the zero state*/}
+                {currentOrganization?.id && welcomeCard("addApps", WelcomeAddApps, mainMenuItems.yourApps, `/organization/${currentOrganization.id}`, "link-green", "badge-green", zeroState ? undefined : appsCount)}
+                {/*The catalogue is for activating apps, which is something for institutions only*/}
+                {!(zeroState && isVendor) && welcomeCard("discoverApps", WelcomeDiscoverApps, mainMenuItems.catalogue, "/catalogue", "link-blue", "badge-blue", discoverAppsCount)}
+                {(!zeroState && !isVendor && maySeeAccessibleApps) && welcomeCard("setupAccess", WelcomeSetupAccess, mainMenuItems.accessibleApps, "/accessible-apps", "link-purple", "badge-purple", connectedAppsCount)}
             </div>}
             {(isOrgAdmin && !isVendor) && <OpenTasks organizationId={currentOrganization.id}/>}
         </div>

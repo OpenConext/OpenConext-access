@@ -257,8 +257,8 @@ class MenuControllerTest extends AbstractTest {
     void externalMenuGuestOnly() {
         MenuResponse menu = externalMenu(EXTERNAL_USER_SUB, null);
         assertTrue(menu.menuItems().contains("yourApps"));
-        //A guest, also of an institution, lands on the apps
-        assertFalse(menu.menuItems().contains("home"));
+        //Every user has a home, also a guest
+        assertEquals("home", menu.menuItems().get(0));
         assertFalse(menu.menuItems().contains("idp"));
         assertFalse(menu.menuItems().contains("invite"));
         assertFalse(menu.menuItems().contains("statistics"));
@@ -268,8 +268,7 @@ class MenuControllerTest extends AbstractTest {
     void externalMenuMemberOfNonInstitution() {
         MenuResponse menu = externalMenu(GUEST_SUB, null);
         assertTrue(menu.menuItems().containsAll(List.of("idp", "users", "yourApps")));
-        //A non-institution has no home
-        assertFalse(menu.menuItems().contains("home"));
+        assertEquals("home", menu.menuItems().get(0));
         assertFalse(menu.menuItems().contains("invite"));
         assertFalse(menu.menuItems().contains("policies"));
     }

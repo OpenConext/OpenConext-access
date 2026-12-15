@@ -41,14 +41,15 @@ const roleApplication = (application, locale) => ({
 
 const Profile = () => {
 
-    const {user, currentOrganization, config} = useAppStore(useShallow(state => ({
+    //The roles in Invite are fetched by UserHome, null until they are
+    const {user, currentOrganization, config, roles} = useAppStore(useShallow(state => ({
         user: state.user,
         currentOrganization: state.currentOrganization,
-        config: state.config
+        config: state.config,
+        roles: state.roles
     })));
 
     const [apps, setApps] = useState([]);
-    const [roles, setRoles] = useState([]);
 
     useEffect(() => {
         useAppStore.setState({
@@ -59,11 +60,16 @@ const Profile = () => {
         });
     }, []);
 
+    //Normally fetched by UserHome, but the profile can be opened directly
     useEffect(() => {
-        //Both sources are optional for the profile, Invite can be unavailable
-        myRoles()
-            .then(res => setRoles(res || []))
-            .catch(() => setRoles([]));
+        if (roles === null) {
+            myRoles()
+                .then(res => useAppStore.setState({roles: res || []}))
+                .catch(() => useAppStore.setState({roles: []}));
+        }
+    }, [roles]);
+
+    useEffect(() => {
         if (currentOrganization?.id) {
             organizationApplicationsById(currentOrganization.id)
                 .then(res => setApps(res.applications

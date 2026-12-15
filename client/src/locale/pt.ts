@@ -207,6 +207,7 @@ const pt: AppTranslation = {
         appsYouManage: "Aplicações que gere",
         rolesYouManage: "Funções que gere",
         toMyApps: "Para as minhas aplicações",
+        addApp: "Add app TODO",
         toRoles: "Para as funções",
         usersCount: "{{count}} utilizadores",
         openTasks: {
