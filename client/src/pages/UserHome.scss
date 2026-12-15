@@ -146,3 +146,13 @@
         }
     }
 }
+
+.home-container .waiting-illustration {
+    display: flex;
+    padding: 56px;
+
+    svg {
+        width: 226px;
+        height: 129px;
+    }
+}

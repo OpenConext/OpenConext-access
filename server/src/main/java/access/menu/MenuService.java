@@ -80,7 +80,7 @@ public class MenuService {
         //Internal users are always provisioned in an institution, also when that organization does not exist yet
         List<String> menuItems = filterDisabledFeatures(menuItemsForAuthorities(false, Set.of(Authority.MEMBER), true));
         return new MenuResponse(
-            withoutInviteWithoutRoles(sub, menuItems),
+            alignInviteWithRoles(sub, menuItems, false),
             organizations.stream().map(MenuService::summary).toList(),
             currentOrganization(organizations, organizationId).map(MenuService::summary).orElse(null),
             null,
@@ -98,9 +98,8 @@ public class MenuService {
         Optional<Organization> current = currentOrganization(
             memberships.stream().map(OrganizationMembership::getOrganization).toList(), organizationId);
         List<String> menuItems = filterDisabledFeatures(menuItemsForUser(user, current.orElse(null)));
-        if (!user.isSuperUser() && !user.isInstitutionAdmin() && !user.isInstitutionAdminByInvite()) {
-            menuItems = withoutInviteWithoutRoles(user.getSub(), menuItems);
-        }
+        boolean privileged = user.isSuperUser() || user.isInstitutionAdmin() || user.isInstitutionAdminByInvite();
+        menuItems = alignInviteWithRoles(user.getSub(), menuItems, privileged);
         return new MenuResponse(
             menuItems,
             organizations,
@@ -208,23 +207,32 @@ public class MenuService {
     }
 
     /**
-     * Invite is by invitation only: without roles in Invite, and not being a super user or institution admin, there
-     * is nothing to manage there. If Invite is not available the item is kept.
+     * Invite is by invitation only. A user with roles in Invite always gets the Invite item, regardless of the
+     * authority in the organization (or the absence of an organization). Without roles there is nothing to manage
+     * there, so the item is removed, unless the user is privileged (super user or institution admin). If Invite is
+     * not available the items are left as they are.
      */
-    private List<String> withoutInviteWithoutRoles(String sub, List<String> items) {
-        if (!items.contains(INVITE)) {
+    private List<String> alignInviteWithRoles(String sub, List<String> items, boolean keepWithoutRoles) {
+        boolean contains = items.contains(INVITE);
+        if (contains && keepWithoutRoles) {
             return items;
         }
+        boolean hasRoles;
         try {
-            boolean includeRolesMenuItem = inviteClient.includeRolesMenuItem(sub);
-            if (includeRolesMenuItem) {
-                return items;
-            }
+            hasRoles = inviteClient.includeRolesMenuItem(sub);
         } catch (RuntimeException e) {
             LOG.warn(String.format("Could not fetch the Invite roles for %s: %s", sub, e.getMessage()));
             return items;
         }
-        return items.stream().filter(item -> !INVITE.equals(item)).toList();
+        if (hasRoles) {
+            if (contains) {
+                return items;
+            }
+            List<String> result = new ArrayList<>(items);
+            result.add(INVITE);
+            return result;
+        }
+        return contains ? items.stream().filter(item -> !INVITE.equals(item)).toList() : items;
     }
 
     private List<String> filterDisabledFeatures(List<String> items) {

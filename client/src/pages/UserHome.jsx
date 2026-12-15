@@ -11,6 +11,7 @@ import {useShallow} from "zustand/react/shallow";
 import WelcomeAddApps from "../icons/figma/welcome-add-apps.svg";
 import WelcomeDiscoverApps from "../icons/figma/welcome-discover-apps.svg";
 import WelcomeSetupAccess from "../icons/figma/welcome-setup-access.svg";
+import WelcomeWaiting from "../icons/figma/welcome-waiting.svg";
 import {getParameterByName} from "../utils/QueryParameters.js";
 import {scopeServiceProviders} from "../utils/Manage.js";
 import {authorities, hasCreateApplicationAccess} from "../utils/Permissions.js";
@@ -34,6 +35,9 @@ const UserHome = () => {
     if (isEmpty(user.joinRequests) && isEmpty(currentOrganization?.id)) {
         newLocation = "/landing"
     }
+
+    //An external user who only requested to join an organization has nothing to activate yet
+    const isWaitingForMembership = isEmpty(currentOrganization?.id) && !isEmpty(user.joinRequests);
 
     const isVendor = isEmpty(currentOrganization?.manageIdentifier);
     const maySeeAccessibleApps = hasCreateApplicationAccess(user, currentOrganization);
@@ -134,11 +138,15 @@ const UserHome = () => {
                 <p>{I18n.t("userHome.subTitle")}</p>
             </div>
             {alertInfo()}
+            {isWaitingForMembership ?
+                <div className="waiting-illustration" aria-hidden="true">
+                    <WelcomeWaiting/>
+                </div> :
             <div className="info-container">
                 {currentOrganization?.id && welcomeCard("addApps", WelcomeAddApps, mainMenuItems.yourApps, `/organization/${currentOrganization.id}`, "link-green", "badge-green", appsCount)}
                 {welcomeCard("discoverApps", WelcomeDiscoverApps, mainMenuItems.catalogue, "/catalogue", "link-blue", "badge-blue", discoverAppsCount)}
                 {(!isVendor && maySeeAccessibleApps) && welcomeCard("setupAccess", WelcomeSetupAccess, mainMenuItems.accessibleApps, "/accessible-apps", "link-purple", "badge-purple", connectedAppsCount)}
-            </div>
+            </div>}
             {(isOrgAdmin && !isVendor) && <OpenTasks organizationId={currentOrganization.id}/>}
         </div>
     )
