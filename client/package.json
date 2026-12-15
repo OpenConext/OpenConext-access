@@ -17,7 +17,7 @@
     "vite": "^8.3.2",
     "brace-expansion": "^5.0.12",
     "follow-redirects": "^1.16.3",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "js-yaml": "^5.2.3",
     "immutable": "^5.1.9",
     "source-map-js": "^1.2.2"
@@ -38,7 +38,7 @@
     "js-yaml": "^5.6.0",
     "jsondiffpatch": "^0.7.7",
     "luxon": "^3.7.2",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "react": "^19.3.1",
     "react-chartjs-2": "^6.0.0",
     "react-datepicker": "^9.1.0",
