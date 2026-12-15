@@ -48,7 +48,7 @@
         position: relative;
         overflow: hidden;
         // Design: slightly darker than the page background below it (in dark mode slightly lighter)
-        background-color: var(--background-section);
+        background-color: var(--bg-section);
 
         .hero-inner {
             @include index.public-page-width;
@@ -335,15 +335,15 @@
         }
 
         &.green .bento-illustration {
-            background-color: var(--background-success-subtle);
+            background-color: var(--bg-success-subtle);
         }
 
         &.blue .bento-illustration {
-            background-color: var(--background-info-subtle);
+            background-color: var(--bg-info-subtle);
         }
 
         &.purple .bento-illustration {
-            background-color: color-mix(in srgb, var(--chart-4) 12%, var(--background-panel));
+            background-color: color-mix(in srgb, var(--chart-4) 12%, var(--bg-panel));
         }
     }
 
@@ -378,7 +378,7 @@
             justify-content: center;
             padding: 0 40px;
             box-sizing: border-box;
-            background-color: var(--background-success-subtle);
+            background-color: var(--bg-success-subtle);
 
             img {
                 display: block;
@@ -389,7 +389,7 @@
         }
 
         &:nth-child(2) .getting-started-image {
-            background-color: var(--background-info-subtle);
+            background-color: var(--bg-info-subtle);
         }
 
         .getting-started-body {
@@ -430,12 +430,12 @@
         position: absolute;
         top: 16px;
         right: 16px;
-        background-color: var(--background-info, #053eaa);
-        color: var(--foreground-on-info, #fff);
+        background-color: var(--bg-info, #053eaa);
+        color: var(--fg-on-info, #fff);
     }
 
     .add-application-intro {
-        color: var(--foreground-subtle, var(--muted-foreground));
+        color: var(--fg-subtle, var(--muted-foreground));
         font-size: var(--text-lg-font-size);
         line-height: 28px;
     }
@@ -466,7 +466,7 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
 
         .step-badge {
-            background-color: var(--background-success-subtle);
+            background-color: var(--bg-success-subtle);
             color: var(--foreground);
         }
 
@@ -478,7 +478,7 @@
         }
 
         p {
-            color: var(--foreground-subtle, var(--muted-foreground));
+            color: var(--fg-subtle, var(--muted-foreground));
             font-size: 18px;
             line-height: 28px;
         }

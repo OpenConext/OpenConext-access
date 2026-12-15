@@ -37,22 +37,23 @@
  * so it also applies to the <html> element that carries those classes.
  */
 :root {
-  --background: var(--background-panel);
-  --card: var(--background-panel);
+  --background: var(--bg-panel);
+  --foreground: var(--fg);
+  --card: var(--bg-panel);
   --card-foreground: var(--foreground);
-  --popover: var(--background-panel);
+  --popover: var(--bg-panel);
   --popover-foreground: var(--foreground);
-  --muted: var(--background-base);
-  --muted-foreground: var(--foreground-subtle);
-  --accent: var(--background-hover);
+  --muted: var(--bg-base);
+  --muted-foreground: var(--fg-subtle);
+  --accent: var(--bg-hover);
   --accent-foreground: var(--foreground);
-  --secondary: var(--background-section);
+  --secondary: var(--bg-section);
   --secondary-foreground: var(--foreground);
-  --primary: var(--theme-background-primary);
-  --primary-foreground: var(--theme-foreground-on-primary);
-  --primary-strong: var(--theme-foreground-primary);
-  --destructive: var(--foreground-danger);
-  --destructive-foreground: var(--foreground-on-danger);
+  --primary: var(--theme-bg-primary);
+  --primary-foreground: var(--theme-fg-on-primary);
+  --primary-strong: var(--theme-fg-primary);
+  --destructive: var(--fg-danger);
+  --destructive-foreground: var(--fg-on-danger);
   --input: var(--border-field);
   --ring: var(--border-focus);
 }

@@ -5,7 +5,7 @@ import React from "react";
 export const StatusMenuItem = ({pending, info, action, active, disabled, isAlert = false, hideIcon = false, CustomIcon = null}) => {
 
     const icon = isAlert ?
-        <AlertIcon weight="fill" size={20} className="alert-triangle" color={"var(--foreground-warning)"}/> : pending ?
+        <AlertIcon weight="fill" size={20} className="alert-triangle" color={"var(--fg-warning)"}/> : pending ?
             <PendingIcon className="pending" size={20} weight="regular"/> :
             <CompletedIcon weight="bold" color={"var(--primary-strong)"} className="completed" size={20}/>;
 
