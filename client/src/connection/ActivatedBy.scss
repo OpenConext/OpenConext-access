@@ -24,8 +24,24 @@
         object-fit: contain;
     }
 
-    td.publishedOn {
-        width: 20%;
+    .connection-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    // The table has a fixed layout: widths are taken from the header cells, and the
+    // connectionNames column without a width takes the remaining space
+    th.name {
+        width: 25%;
+    }
+
+    th.publishedOn {
+        width: 180px;
+    }
+
+    th.publishedOn, td.publishedOn {
+        text-align: right;
     }
 
     .idp-name {

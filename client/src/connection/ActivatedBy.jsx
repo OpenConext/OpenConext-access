@@ -1,5 +1,6 @@
 import "./ActivatedBy.scss";
 import React, {useMemo, useState} from "react";
+import {Badge} from "@surfnet/curve-react";
 import I18n from "../locale/I18n";
 import {Entities} from "../components/Entities.jsx";
 import {AppLogo} from "../components/AppLogo.jsx";
@@ -23,6 +24,7 @@ export const ActivatedBy = ({application, identityProviders}) => {
         .map(idp => ({
             ...idp,
             name: idp[`name:${locale}`] || idp["name:en"] || idp["name:nl"] || idp.entityid,
+            //Plain text, used for searching and sorting
             connectionNames: (idp.connections || []).join(", ")
         }))
         .filter(idp => connectionFilter === ALL || (idp.connections || []).includes(connectionFilter))
@@ -41,7 +43,10 @@ export const ActivatedBy = ({application, identityProviders}) => {
         {
             key: "connectionNames",
             header: I18n.t("activatedBy.connection"),
-            mapper: idp => idp.connectionNames
+            mapper: idp => <div className="connection-badges">
+                {(idp.connections || []).map((name, index) =>
+                    <Badge key={`${name}_${index}`} variant="secondary">{name}</Badge>)}
+            </div>
         },
         {
             key: "publishedOn",
