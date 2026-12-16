@@ -17,7 +17,9 @@ export const ActivatedBy = ({application, identityProviders}) => {
     const locale = I18n.locale;
     const filterOptions = useMemo(() => [
         {value: ALL, label: I18n.t("activatedBy.allConnections")},
-        ...(application.connections || []).map(connection => ({value: connection.name, label: connection.name}))
+        ...(application.connections || [])
+            .map(connection => ({value: connection.name, label: connection.name}))
+            .sort((o1, o2) => o1.label.toLowerCase().localeCompare(o2.label.toLowerCase()))
     ], [application.connections]);
 
     const rows = useMemo(() => identityProviders
@@ -70,12 +72,13 @@ export const ActivatedBy = ({application, identityProviders}) => {
                           searchAttributes={["name", "connectionNames"]}
                           searchPlaceholder={I18n.t("activatedBy.searchPlaceHolder")}
                           searchAlignLeft={true}
+                          zeroStateMapper={query => isEmpty(rows) ?
+                              I18n.t("activatedBy.zeroStateConnection", {name: connectionFilter}) :
+                              I18n.t("activatedBy.zeroStateSearch", {query: query.trim()})}
                           filters={<SelectField value={filterOptions.find(option => option.value === connectionFilter)}
                                            options={filterOptions}
                                            onChange={option => setConnectionFilter(option.value)}/>}
                 />}
-            {(!isEmpty(identityProviders) && isEmpty(rows)) &&
-                <p className="zero-state">{I18n.t("activatedBy.zeroStateConnection", {name: connectionFilter})}</p>}
         </div>
     );
 }

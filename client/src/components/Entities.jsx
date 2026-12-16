@@ -61,6 +61,7 @@ export const Entities = ({
                              inputFocus = false,
                              searchPlaceholder,
                              searchAlignLeft = false,
+                             zeroStateMapper,
                              query: controlledQuery,
                              onQueryChange
                          }) => {
@@ -287,6 +288,8 @@ export const Entities = ({
                         )}
                         </TableBody>
                     </Table>}
+                {(!hasEntities && typeof zeroStateMapper === "function") &&
+                    <p className="zero-state">{zeroStateMapper(query)}</p>}
                 {renderPagination(totalElements || total, nbr => {
                     setPage(nbr);
                     callCustomSearch(query, sorted, reverse, nbr);

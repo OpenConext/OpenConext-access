@@ -853,6 +853,7 @@ const nl: AppTranslation = {
         publishedOn: "Gepubliceerd op",
         zeroState: "Er hebben nog geen onderwijsinstellingen een koppeling van deze app geactiveerd.",
         zeroStateConnection: "Er hebben nog geen onderwijsinstellingen de koppeling {{name}} geactiveerd.",
+        zeroStateSearch: "Geen onderwijsinstellingen gevonden voor '{{query}}'.",
     },
     appTeamManagement: {
         name: "Naam & e-mail",

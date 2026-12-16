@@ -865,6 +865,7 @@ const pt: AppTranslation = {
         publishedOn: "Publicada em",
         zeroState: "No institutions have activated a connection of this app yet. TODO",
         zeroStateConnection: "No institutions have activated the connection {{name}} yet. TODO",
+        zeroStateSearch: "No institutions found for '{{query}}'. TODO",
     },
     appTeamManagement: {
         name: "Nome / correio eletrónico",

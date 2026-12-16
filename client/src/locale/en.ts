@@ -865,6 +865,7 @@ const en: AppTranslation = {
         publishedOn: "Published on",
         zeroState: "No institutions have activated a connection of this app yet.",
         zeroStateConnection: "No institutions have activated the connection {{name}} yet.",
+        zeroStateSearch: "No institutions found for '{{query}}'.",
     },
     appTeamManagement: {
         name: "Name & email",
