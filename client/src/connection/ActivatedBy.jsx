@@ -74,6 +74,8 @@ export const ActivatedBy = ({application, identityProviders}) => {
                                            options={filterOptions}
                                            onChange={option => setConnectionFilter(option.value)}/>}
                 />}
+            {(!isEmpty(identityProviders) && isEmpty(rows)) &&
+                <p className="zero-state">{I18n.t("activatedBy.zeroStateConnection", {name: connectionFilter})}</p>}
         </div>
     );
 }

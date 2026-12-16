@@ -852,6 +852,7 @@ const nl: AppTranslation = {
         searchPlaceHolder: "Zoek onderwijsinstelling",
         publishedOn: "Gepubliceerd op",
         zeroState: "Er hebben nog geen onderwijsinstellingen een koppeling van deze app geactiveerd.",
+        zeroStateConnection: "Er hebben nog geen onderwijsinstellingen de koppeling {{name}} geactiveerd.",
     },
     appTeamManagement: {
         name: "Naam & e-mail",
