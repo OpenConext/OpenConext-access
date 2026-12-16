@@ -8,9 +8,13 @@
     flex-direction: column;
     gap: $gap-lg;
 
-    .intro {
-        max-width: 800px;
-        margin: 0;
+    .intro-row {
+        display: flex;
+        align-items: center;
+
+        .intro {
+            margin: 0;
+        }
     }
 
     .filters {

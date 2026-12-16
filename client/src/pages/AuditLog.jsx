@@ -21,6 +21,7 @@ import {
     UsersThreeIcon,
     XIcon
 } from "@phosphor-icons/react";
+import HelpIcon from "../components/HelpIcon.jsx";
 import {SearchField} from "../components/SearchField.jsx";
 import SelectField from "../components/SelectField.jsx";
 import {auditLog, auditLogActors, auditLogSummary} from "../api/index.js";
@@ -216,7 +217,10 @@ const AuditLog = () => {
     return (
         <div className="audit-log-container">
             <h1 className="text-[length:var(--text-2xl-font-size)] mb-3.5">{I18n.t("auditLog.title")}</h1>
-            <p className="intro">{I18n.t("auditLog.intro")}</p>
+            <div className="intro-row">
+                <p className="intro">{I18n.t("auditLog.intro")}</p>
+                <HelpIcon id="audit.log"/>
+            </div>
 
             <div className="filters">
                 <SearchField value={query}
