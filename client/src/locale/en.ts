@@ -1110,6 +1110,7 @@ const en: AppTranslation = {
     changeRequests: {
         title: "Pending change requests",
         info1: "The following change requests are open. You can still make changes.",
+        info1WithTicket: "The following change requests are open - ticket: <strong>{{ticketKey}}</strong>. You can still make changes.",
         info2: "<strong>Please note!</strong> In the other tabs, you'll see the old information. Information for which a change request is active is indicated by the warning icon.",
         changes: "Changes",
         open: "Pending approval",

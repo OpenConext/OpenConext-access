@@ -1098,6 +1098,7 @@ const nl: AppTranslation = {
     changeRequests: {
         title: "Openstaande wijzigingsverzoeken",
         info1: "De verzoeken hieronder staan open. Je kunt nog steeds wijzigingen aanbrengen.",
+        info1WithTicket: "De verzoeken hieronder staan open - ticket: <strong>{{ticketKey}}</strong>. Je kunt nog steeds wijzigingen aanbrengen.",
         info2: "<strong>Let op!</strong> In de andere tabbladen zie je de oude informatie. Informatie waarvoor een wijzigingsverzoek actief is, wordt aangegeven met het waarschuwingsicoontje.",
         changes: "Wijzigingen",
         open: "In afwachting van goedkeuring",

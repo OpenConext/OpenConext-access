@@ -34,7 +34,7 @@ export const ChangeRequests = ({
     const diffChangeRequest = changeRequest => {
         const changeRequestMerged = {...metaData, ...changeRequest};
         //avoid false negatives about what has been changed
-        ["auditData", "created", "id", "type", "metaDataId"].forEach(attr => delete changeRequestMerged[attr])
+        ["auditData", "created", "id", "type", "metaDataId", "ticketKey"].forEach(attr => delete changeRequestMerged[attr])
         return diffPatcher.diff(metaData, changeRequestMerged)
     }
 
@@ -74,7 +74,6 @@ export const ChangeRequests = ({
         const delta = diffChangeRequest(changeRequest);
         //We need to sanitize the HTML to avoid XSS
         const ticketKey = changeRequest.ticketKey;
-        delete changeRequest["ticketKey"];
         const htmlDiff = DOMPurify.sanitize(format(delta, metaData));
         return (
             <div className="card change-request" key={index}>
@@ -277,15 +276,21 @@ export const ChangeRequests = ({
         return keys.filter(key => key !== "secret" && key !== "ticketKey").map(key => formatChange(key, grouped[key]))
     }
 
+    const sortedChangeRequests = [...(changeRequests || [])]
+        .sort((cr1, cr2) => new Date(cr2.created) - new Date(cr1.created));
+    const firstTicketKey = sortedChangeRequests[0]?.ticketKey;
+
     return (
         <section className="inner-right change-requests">
             <h3 className="text-[length:var(--text-lg-font-size)]">{I18n.t("connection.pendingChanges")}</h3>
             <div className="info">
-                <p dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(I18n.t("changeRequests.info1"))}}/>
+                <p dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(I18n.t(
+                    firstTicketKey ? "changeRequests.info1WithTicket" : "changeRequests.info1",
+                    {ticketKey: firstTicketKey}))}}/>
+                <br/>
                 <p dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(I18n.t("changeRequests.info2"))}}/>
             </div>
-            {(changeRequests || [])
-                .sort((cr1, cr2) => new Date(cr2.created) - new Date(cr1.created))
+            {sortedChangeRequests
                 .map((changeRequest, index) => renderChangeRequest(changeRequest, index))}
         </section>
     );

@@ -1110,6 +1110,7 @@ const pt: AppTranslation = {
     changeRequests: {
         title: "Pedido(s) de alteração pendente(s)",
         info1: "Os seguintes pedidos de alteração estão em aberto. Ainda pode fazer alterações.",
+        info1WithTicket: "Os seguintes pedidos de alteração estão em aberto - ticket: <strong>{{ticketKey}}</strong>. Ainda pode fazer alterações.",
         info2: "<strong>Atenção!</strong> Nos outros separadores verá as informações antigas. As informações para as quais existe um pedido de alteração ativo são indicadas pelo ícone de aviso.",
         changes: "Alterações",
         open: "Aguarda aprovação",
