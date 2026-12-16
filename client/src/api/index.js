@@ -499,7 +499,8 @@ export function inviteRoles(organizationGUID, applicationManageId) {
 }
 
 export function rolesSummary(organizationId) {
-    return fetchJson(`/api/v1/invite/roles-summary?organizationId=${organizationId}`);
+    //No error dialog: without Invite the policy form just has no role options
+    return fetchJson(`/api/v1/invite/roles-summary?organizationId=${organizationId}`, {}, {}, false);
 }
 
 export function myRoles() {

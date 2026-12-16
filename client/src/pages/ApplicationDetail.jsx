@@ -184,9 +184,12 @@ const ApplicationDetail = ({anonymous, refreshUser}) => {
                             setTabNames([tabs.access, tabs.information]);
                             setLoading(false);
                         } else {
+                            //Super users may lack an organizationGUID, then use the one of the IdP of the current organization
+                            const organizationGUID = user.organizationGUID ||
+                                currentOrganization.identityProvider.data.metaDataFields["coin:institution_guid"];
                             Promise.all([
                                 getPolicyByServiceProviderEntityId(entityId, currentOrganization.id),
-                                inviteRoles(user.organizationGUID, res.id)])
+                                organizationGUID ? inviteRoles(organizationGUID, res.id) : []])
                                 .then(res => {
                                     res[0].forEach(policy => policy.originalName = policy.name);
                                     setPolicies(res[0]);

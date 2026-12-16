@@ -212,6 +212,29 @@ class InviteControllerTest extends AbstractTest {
 
     @SneakyThrows
     @Test
+    void rolesPerOrganizationApplicationIdInviteUnavailable() {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/me", SUPER_SUB);
+        stubFor(get(urlPathMatching("/api/external/v1/internal/invite/roles/.*"))
+            .willReturn(aResponse().withStatus(503)));
+
+        List<Map<String, Object>> roles = given()
+            .when()
+            .filter(accessCookieFilter.cookieFilter())
+            .accept(ContentType.JSON)
+            .pathParam("organizationGUID", ORGANISATION_GUID)
+            .pathParam("applicationManageId", "1")
+            .get("/api/v1/invite/roles/{organizationGUID}/{applicationManageId}")
+            .then()
+            .statusCode(HttpStatus.OK.value())
+            .extract()
+            .as(new TypeRef<>() {
+            });
+
+        assertEquals(0, roles.size());
+    }
+
+    @SneakyThrows
+    @Test
     void rolesSummary() {
         List<Map<String, Object>> rolesMock = objectMapper.readValue(new ClassPathResource("/invite/roles_summary.json").getInputStream(),
             new TypeReference<>() {

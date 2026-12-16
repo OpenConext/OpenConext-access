@@ -1,16 +1,21 @@
 package access.invite;
 
 import access.remote.RestClientFactory;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class InviteClient {
+
+    private static final Log LOG = LogFactory.getLog(InviteClient.class);
 
     private final boolean enabled;
     private final String url;
@@ -31,11 +36,17 @@ public class InviteClient {
         if (!enabled) {
             return List.of();
         }
-        return restClient.get()
-            .uri(url + "/api/external/v1/internal/invite/roles/{organizationGUID}/{applicationManageId}",
-                organizationGUID, applicationManageId)
-            .retrieve()
-            .body(List.class);
+        try {
+            return restClient.get()
+                .uri(url + "/api/external/v1/internal/invite/roles/{organizationGUID}/{applicationManageId}",
+                    organizationGUID, applicationManageId)
+                .retrieve()
+                .body(List.class);
+        } catch (RestClientException e) {
+            //Invite can be unavailable, the roles are optional
+            LOG.warn("Could not fetch Invite roles: " + e.getMessage());
+            return List.of();
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -53,10 +64,16 @@ public class InviteClient {
         if (!enabled) {
             return List.of();
         }
-        return restClient.get()
-            .uri(url + "/api/external/v1/internal/invite/roles-mine/{sub}", sub)
-            .retrieve()
-            .body(List.class);
+        try {
+            return restClient.get()
+                .uri(url + "/api/external/v1/internal/invite/roles-mine/{sub}", sub)
+                .retrieve()
+                .body(List.class);
+        } catch (RestClientException e) {
+            //Invite can be unavailable, the roles are optional
+            LOG.warn("Could not fetch Invite roles: " + e.getMessage());
+            return List.of();
+        }
     }
 
     public boolean includeRolesMenuItem(String sub) {
