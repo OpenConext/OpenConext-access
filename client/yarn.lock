@@ -823,10 +823,10 @@
     estree-walker "^2.0.2"
     picomatch "^4.0.2"
 
-"@surfnet/curve-react@^6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@surfnet/curve-react/-/curve-react-6.0.0.tgz#563a3283542ce479f0b7fc287ed2bf74fdd9c57c"
-  integrity sha512-sf2haQ/bxaTY0uwwvcdCeHFCVNBslFfTssfmHAeE5TiOW0457upe2pWyswVL7tOyokT5EvcIaIIxWp3MxZfbGw==
+"@surfnet/curve-react@^6.1.0":
+  version "6.1.0"
+  resolved "https://registry.yarnpkg.com/@surfnet/curve-react/-/curve-react-6.1.0.tgz#4fb73808d9fe7fdc48eff72d91c8af8b61a93162"
+  integrity sha512-Byo0cJOHxp1X7x503PFLlWMm1MElO0B+87iJPAjf6w30f4uH52GMS+++n8qJoh5VwmnJ271eemFviwwl2UKvpQ==
   dependencies:
     "@tanstack/react-table" "^9.3.1"
     clsx "2.1.1"
@@ -2436,10 +2436,10 @@ html-url-attributes@^3.0.0:
   resolved "https://registry.yarnpkg.com/html-url-attributes/-/html-url-attributes-3.0.1.tgz#83b052cd5e437071b756cd74ae70f708870c2d87"
   integrity sha512-ol6UPyBWqsrO6EJySPz2O7ZSr856WDrEzM5zMqp+FJJLGMW35cLYmmZnl0vztAZxRUoNZJFTCohfjuIJ8I4QBQ==
 
-html2canvas-pro@^2.6.6:
-  version "2.6.6"
-  resolved "https://registry.yarnpkg.com/html2canvas-pro/-/html2canvas-pro-2.6.6.tgz#aed421b373437084b31b37b13fe0760ae290c15a"
-  integrity sha512-NW1h46+StCYjK/nw0NQknROR6SfYbOUOyK1DYODFeK6lHNZpIZp4bZYuVaBTEmG7nNcM7qmeixV4coFfrBjhMg==
+html2canvas-pro@^2.6.8:
+  version "2.6.8"
+  resolved "https://registry.yarnpkg.com/html2canvas-pro/-/html2canvas-pro-2.6.8.tgz#8d26c65db70edc17c84baf857f5afb586e5c3cff"
+  integrity sha512-C+AXzqY46OP7YmdrMgn0wD7iY3nO1dB0PdAhOsl64taM2uOxJcylC+I6DHyyoACYiW0zgBE0H3U2xnrWJ2FdCA==
 
 http-proxy-middleware@^4.2.2:
   version "4.2.2"
@@ -3626,10 +3626,10 @@ qified@^0.10.1:
   dependencies:
     hookified "^2.1.1"
 
-react-chartjs-2@^6.0.0:
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/react-chartjs-2/-/react-chartjs-2-6.0.0.tgz#60932eca90e4d02dd4590623768d55db5e7af247"
-  integrity sha512-+kQd5ekL8DP1HVooZrJW7e4ZpNx7O3jxERv8+qg9XSExClt0sC/38MP0YdR3YIXjVeLQtAOlnlBXliYzT+MGUQ==
+react-chartjs-2@^6.0.1:
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/react-chartjs-2/-/react-chartjs-2-6.0.1.tgz#40dad1ec5b54f1c9de3d0920046e6337c277cae3"
+  integrity sha512-1CSc4aQV8g6r8JlNTtjHUZr4cdX7k401jy/PcEpKb9Nk5eNhng6m2CIvrJNWjYLtXwI/a3FxEiBTY9HzlZHXBQ==
 
 react-datepicker@^9.1.0:
   version "9.1.0"
@@ -3711,10 +3711,10 @@ react-resizable-panels@^4.12.1:
   resolved "https://registry.yarnpkg.com/react-resizable-panels/-/react-resizable-panels-4.15.0.tgz#7667255b7ee5927fe333c45bab63585118277402"
   integrity sha512-DRjF1E8QHg4j5n6RcpxDoeP0C15T0w+dlEE9eyooGCwOE8rPPxfXt4OfhJjEuezzCG/JjRwh5ZHLVkakUJF+dA==
 
-react-router@^8.5.4:
-  version "8.5.4"
-  resolved "https://registry.yarnpkg.com/react-router/-/react-router-8.5.4.tgz#c06f0817f62462891bbc011e66d75e18e2815556"
-  integrity sha512-3ZBpdF373JnGSbLLCleX0lLtBlazee2wglvSiyA1R0WARYs/hXHgWpkvkPBaysDYXnAYtRoaOsZtrwAV5SrQlQ==
+react-router@^8.5.5:
+  version "8.5.5"
+  resolved "https://registry.yarnpkg.com/react-router/-/react-router-8.5.5.tgz#72caa2184556929b931046ed4223eaa81294ce84"
+  integrity sha512-32uuYM/Yc647w2J5x/nbT+WNZbdoqGdUegH0Pg51nXEGdrt5VppHQzQ1V4cACcFMpdf00ohQw16eCGZwpJvATg==
   dependencies:
     "@remix-run/route-pattern" "^0.22.1"
     cookie-es "^3.1.1"
