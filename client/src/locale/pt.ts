@@ -830,8 +830,6 @@ const pt: AppTranslation = {
         maintain: "Gerir os pedidos de adesão de {{name}}",
         zeroState: "Não existem pedidos de adesão pendentes para {{name}}",
         searchPlaceHolder: "Procurar pedidos de adesão",
-        approveConfirmation: "Tem a certeza de que quer aprovar o pedido de adesão de {{name}} à organização?",
-        denialConfirmation: "Tem a certeza de que quer recusar o pedido de adesão de {{name}} à organização?",
         flash: {
             approved: "A adesão de {{name}} à organização foi criada.",
             approveAll: "As adesões à organização foram criadas.",

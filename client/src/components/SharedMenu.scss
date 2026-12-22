@@ -1,5 +1,29 @@
+@use "../styles/vars" as *;
+
+[data-slot="sidebar-container"] [data-slot="sidebar-header"] {
+    gap: 0;
+    padding: 0;
+
+    [data-slot="sidebar-separator"] {
+        margin: 0;
+    }
+
+    // The separator below the logo is part of the height
+    .brand-menu {
+        justify-content: center;
+        height: $top-bar-height - 1px;
+        padding: 0 8px;
+    }
+
+    .organization-menu {
+        padding: 8px;
+    }
+}
+
 .brand-button {
     height: auto !important;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 a.brand-logo svg {

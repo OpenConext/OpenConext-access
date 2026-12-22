@@ -277,6 +277,7 @@ const MyOrganization = ({refreshUser}) => {
                 />
 
                 <SelectField name={I18n.t("myOrganization.mfa.additionalAcrLabel")}
+                             className="additional-acr"
                              value={additionalOptions}
                              options={mfaAcrOptions.filter(option => option.value !== baseLevelValue)}
                              onChange={changeAdditionalAcrValues}

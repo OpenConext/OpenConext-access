@@ -83,7 +83,7 @@
             padding: 20px 0;
 
             &:hover {
-                background-color: var(--alpha-30);
+                background-color: var(--bg-hover);
             }
         }
 
@@ -115,6 +115,7 @@
             align-self: flex-start;
             padding-left: 0;
             padding-right: 0;
+            font-size: 16px;
             text-decoration: none;
         }
 

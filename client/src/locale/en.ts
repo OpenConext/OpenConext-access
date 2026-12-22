@@ -830,8 +830,6 @@ const en: AppTranslation = {
         maintain: "Manage the {{name}} requests",
         zeroState: "There are no outstanding join requests for {{name}}",
         searchPlaceHolder: "Search for join requests",
-        approveConfirmation: "Are you sure you want to approve the organisation join request of {{name}}?",
-        denialConfirmation: "Are you sure you want to reject the organisation join request of {{name}}?",
         flash: {
             approved: "The organisation membership of {{name}} has been created.",
             approveAll: "The organisation memberships have been created.",

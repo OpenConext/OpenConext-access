@@ -104,7 +104,7 @@
 
     [data-slot="table-container"] {
         border: 1px solid var(--border, #d6d3d1);
-        border-radius: 6px;
+        border-radius: $table-br;
         overflow: hidden;
     }
 
@@ -125,7 +125,7 @@
 
         thead {
             th {
-                background-color: var(--muted, #e5e5e5);
+                background-color: var(--table-header-background);
                 height: 40px;
                 font-size: var(--text-xs-font-size, 14px);
                 font-weight: 400;

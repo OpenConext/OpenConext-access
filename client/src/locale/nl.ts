@@ -818,8 +818,6 @@ const nl: AppTranslation = {
         maintain: "Beheer de {{name}}‑verzoeken",
         zeroState: "Er zijn geen openstaande verzoeken voor {{name}}",
         searchPlaceHolder: "Zoek verzoeken",
-        approveConfirmation: "Weet je zeker dat je het verzoek van {{name}} wilt goedkeuren?",
-        denialConfirmation: "Weet je zeker dat je het verzoek van {{name}} wilt afwijzen?",
         flash: {
             approved: "Het organisatielidmaatschap van {{name}} is aangemaakt",
             approveAll: "Alle organisatielidmaatschappen zijn aangemaakt",

@@ -2,6 +2,7 @@ $background: var(--muted, #eaebf0);
 $page-background: var(--muted, #f3f6f8);
 
 $br: 6px;
+$table-br: 8px;
 
 $max-stats: 1440px;
 $full-mode: 1280px;
@@ -25,6 +26,8 @@ $gap-sm: 12px;
 $gap-md: 16px;
 $gap-lg: 24px;
 $title-size-xl: 30px;
+// The top bar and the logo in the sidebar have the same height, so their bottom borders line up
+$top-bar-height: 72px;
 $outline-inset: 2px;
 $filter-width: 370px;
 $status-column-width: 104px;

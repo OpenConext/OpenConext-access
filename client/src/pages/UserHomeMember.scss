@@ -28,39 +28,8 @@
         }
     }
 
-    .items {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        background-color: var(--card, white);
-        border: 1px solid rgba(10, 10, 10, 0.1);
-        border-radius: 14px;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    }
-
-    .item {
-        display: flex;
-        align-items: center;
-        gap: 16px;
+    .app-item[data-slot="item"] {
         padding: 14px 24px 14px 16px;
-        color: var(--foreground);
-        text-decoration: none;
-
-        &:not(:last-child) {
-            border-bottom: 1px solid var(--border);
-        }
-
-        &:hover {
-            background-color: var(--alpha-30);
-        }
-
-        .item-title {
-            flex: 1;
-            min-width: 0;
-            font-size: var(--text-base-font-size);
-            line-height: var(--text-base-line-height);
-            font-weight: var(--font-weight-semibold);
-        }
     }
 
     .app-logo {
@@ -70,30 +39,8 @@
         object-fit: cover;
     }
 
-    .role-item {
-        padding: 22px 24px;
-
-        .item-content {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            gap: 4px;
-            min-width: 0;
-
-            .item-title {
-                flex: none;
-            }
-
-            .item-description {
-                color: var(--muted-foreground);
-            }
-        }
-
-        .role-applications {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 240px;
-        }
+    .role-applications {
+        flex-shrink: 0;
+        width: 240px;
     }
 }

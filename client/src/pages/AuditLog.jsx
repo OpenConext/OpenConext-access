@@ -5,6 +5,7 @@ import {useAppStore} from "../stores/AppStore.js";
 import {useShallow} from "zustand/react/shallow";
 import {Navigate} from "react-router";
 import {
+    Card,
     Pagination,
     PaginationContent,
     PaginationEllipsis,
@@ -242,21 +243,22 @@ const AuditLog = () => {
                     const active = categories.includes(key);
                     const count = summary[key] ?? 0;
                     return (
-                        <button type="button"
-                                className={`card cat-${key.toLowerCase()} ${active ? "active" : ""} ${count === 0 ? "empty" : ""}`}
-                                key={key}
-                                aria-pressed={active}
-                                onClick={() => toggleCategory(key)}>
-                            <span className="card-header">
-                                <span className="card-label">
-                                    {active && <CheckCircleIcon weight="fill" className="check"/>}
-                                    <span>{I18n.t(`auditLog.summary.${labelKey}`)}</span>
+                        <Card key={key}
+                              className={`summary-card cat-${key.toLowerCase()} ${active ? "active" : ""} ${count === 0 ? "empty" : ""}`}>
+                            <button type="button"
+                                    aria-pressed={active}
+                                    onClick={() => toggleCategory(key)}>
+                                <span className="card-header">
+                                    <span className="card-label">
+                                        {active && <CheckCircleIcon weight="fill" className="check"/>}
+                                        <span>{I18n.t(`auditLog.summary.${labelKey}`)}</span>
+                                    </span>
+                                    <span className={`icon cat-${key.toLowerCase()}`}><Icon/></span>
                                 </span>
-                                <span className={`icon cat-${key.toLowerCase()}`}><Icon/></span>
-                            </span>
-                            <span className="count">{count}</span>
-                            <span className="unit">{I18n.t("auditLog.summary.changes")}</span>
-                        </button>
+                                <span className="count">{count}</span>
+                                <span className="unit">{I18n.t("auditLog.summary.changes")}</span>
+                            </button>
+                        </Card>
                     );
                 })}
             </div>

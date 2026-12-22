@@ -9,23 +9,26 @@
             }
 
             th.message {
-                width: 40%;
+                width: 35%;
             }
 
             th.created {
-                width: 20%;
+                width: 15%;
             }
 
             th.buttons {
-                width: 15%;
+                width: 25%;
             }
         }
 
         tbody {
-            td.buttons {
-                text-align: right;
+            .join-request-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: $gap-xs;
+                padding-right: 4px;
             }
-
         }
 
     }

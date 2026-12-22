@@ -87,7 +87,7 @@ export const SharedMenu = ({setIsAuthenticated}) => {
         <>
             <Sidebar collapsible="icon">
                 <SidebarHeader>
-                    <SidebarMenu>
+                    <SidebarMenu className="brand-menu">
                         <SidebarMenuItem>
                             <SidebarMenuButton size="lg" className="brand-button" render={
                                 <Link to="/" className="brand-logo">
@@ -99,7 +99,7 @@ export const SharedMenu = ({setIsAuthenticated}) => {
                         </SidebarMenuItem>
                     </SidebarMenu>
                     <SidebarSeparator/>
-                    <SidebarMenu>
+                    <SidebarMenu className="organization-menu">
                         <SidebarMenuItem>
                             {canSwitchOrganization ?
                                 <DropdownMenu>

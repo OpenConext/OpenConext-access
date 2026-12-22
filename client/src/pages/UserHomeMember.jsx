@@ -2,7 +2,7 @@ import "./UserHomeMember.scss";
 import React from "react";
 import {Link} from "react-router";
 import {useShallow} from "zustand/react/shallow";
-import {Badge, Button} from "@surfnet/curve-react";
+import {Badge, Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle} from "@surfnet/curve-react";
 import {ArrowRightIcon, CaretRightIcon} from "@phosphor-icons/react";
 import I18n from "../locale/I18n";
 import {useAppStore} from "../stores/AppStore";
@@ -12,6 +12,7 @@ import {applicationPath, roleApplicationNames} from "../utils/Application.js";
 import {inviteNewInvitationHref, inviteRoleHref, mainMenuItems} from "../utils/MenuItems.js";
 import {ApplicationStatusBadge} from "../components/ApplicationStatusBadge.jsx";
 import {AppLogo} from "../components/AppLogo.jsx";
+import {ItemCard} from "../components/ItemCard.jsx";
 
 const MAX_ROLE_APPLICATIONS = 2;
 
@@ -28,7 +29,7 @@ const SectionHeader = ({title, buttonLabel, buttonLink, buttonSize, onClick}) =>
     </div>
 );
 
-//The apps and roles the user manages, see UserHome
+//The apps and roles the user manages, see UserHome. A section without any apps or roles is not visible at all
 const UserHomeMember = ({apps, roles}) => {
 
     const {user, currentOrganization, config} = useAppStore(useShallow(state => ({
@@ -47,43 +48,48 @@ const UserHomeMember = ({apps, roles}) => {
         const rest = names.length - MAX_ROLE_APPLICATIONS;
         const content = (
             <>
-                <div className="item-content">
-                    <span className="item-title">{role.name}</span>
-                    <span className="item-description">{I18n.t("userHome.usersCount", {count: role.userRoleCount || 0})}</span>
-                </div>
-                <div className="role-applications">
+                <ItemContent>
+                    <ItemTitle>{role.name}</ItemTitle>
+                    <ItemDescription>{I18n.t("userHome.usersCount", {count: role.userRoleCount || 0})}</ItemDescription>
+                </ItemContent>
+                <ItemActions className="role-applications">
                     {names.slice(0, MAX_ROLE_APPLICATIONS).map(name => <Badge key={name} variant="outline">{name}</Badge>)}
                     {rest > 0 && <span>{`+${rest}`}</span>}
-                </div>
+                </ItemActions>
                 <CaretRightIcon size={24}/>
             </>
         );
         const roleHref = inviteRoleHref(config, role.id, currentOrganization.id);
-        return roleHref.startsWith("http") ?
-            <a key={role.id} className="item role-item" href={roleHref}>{content}</a> :
-            <Link key={role.id} className="item role-item" to={roleHref}
-                  onClick={() => setActiveMenuItem(mainMenuItems.invite)}>{content}</Link>;
+        const link = roleHref.startsWith("http") ?
+            <a href={roleHref}>{content}</a> :
+            <Link to={roleHref} onClick={() => setActiveMenuItem(mainMenuItems.invite)}>{content}</Link>;
+        return <Item key={role.id} className="clickable" render={link}/>;
     }
 
     return (
         <div className="user-home-member">
-            {(!isEmpty(apps) || mayAddApp) &&
+            {!isEmpty(apps) &&
             <section>
                 <SectionHeader title={I18n.t("userHome.appsYouManage")}
                                buttonLabel={mayAddApp ? I18n.t("userHome.addApp") : null}
                                buttonLink="/application/new"
                                buttonSize={buttonSize}
                                onClick={() => setActiveMenuItem(mainMenuItems.yourApps)}/>
-                {!isEmpty(apps) &&
-                <div className="items">
+                <ItemCard>
                     {apps.map(application =>
-                        <Link key={application.id} className="item app-item" to={applicationPath(application)}>
-                            <AppLogo className="app-logo" src={application.logoUrl}/>
-                            <span className="item-title">{application.name}</span>
-                            <ApplicationStatusBadge application={application}/>
-                            <CaretRightIcon size={24}/>
-                        </Link>)}
-                </div>}
+                        <Item key={application.id} className="clickable app-item" render={
+                            <Link to={applicationPath(application)}>
+                                <ItemMedia>
+                                    <AppLogo className="app-logo" src={application.logoUrl}/>
+                                </ItemMedia>
+                                <ItemContent>
+                                    <ItemTitle>{application.name}</ItemTitle>
+                                </ItemContent>
+                                <ApplicationStatusBadge application={application}/>
+                                <CaretRightIcon size={24}/>
+                            </Link>
+                        }/>)}
+                </ItemCard>
             </section>}
             {!isEmpty(roles) &&
             <section>
@@ -92,9 +98,9 @@ const UserHomeMember = ({apps, roles}) => {
                                buttonLink={inviteNewInvitationHref(config, currentOrganization.id)}
                                buttonSize={buttonSize}
                                onClick={() => setActiveMenuItem(mainMenuItems.invite)}/>
-                <div className="items">
+                <ItemCard>
                     {roles.map(roleRow)}
-                </div>
+                </ItemCard>
             </section>}
         </div>
     );

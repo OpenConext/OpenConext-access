@@ -39,6 +39,15 @@ div.my-organization-outer-container {
         max-width: 640px;
     }
 
+    //The same space as between the contact persons
+    .select-field.additional-acr {
+        margin-top: $gap-lg;
+
+        label {
+            margin-top: 0;
+        }
+    }
+
     .menu-container {
         margin-top: 25px;
         display: flex;

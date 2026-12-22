@@ -11,15 +11,7 @@ import {useAppStore} from "../stores/AppStore.js";
 import {MoreLessToggle} from "../components/MoreLessToggle.jsx";
 import {isEmpty} from "../utils/Utils.js";
 import {useShallow} from "zustand/react/shallow";
-import {CheckIcon, TrashIcon, DotsThreeIcon as MenuIcon} from "@phosphor-icons/react";
-import {
-    Button,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuTrigger
-} from "@surfnet/curve-react";
+import {Button} from "@surfnet/curve-react";
 
 export const JoinRequestManagement = ({organization, currentUserAuthority, refreshState}) => {
 
@@ -29,23 +21,18 @@ export const JoinRequestManagement = ({organization, currentUserAuthority, refre
     })));
 
     const [confirmation, setConfirmation] = useState({});
+    //The requests that are being handled, to prevent that a request is submitted twice
+    const [processing, setProcessing] = useState([]);
 
-    const doApprove = (joinRequest, approved, confirmationRequired) => {
-        if (confirmationRequired) {
-            setConfirmation({
-                open: true,
-                cancel: () => setConfirmation({open: false}),
-                action: () => doApprove(joinRequest, approved, false),
-                question: I18n.t(`joinRequestManagement.${approved ? "approveConfirmation" : "denialConfirmation"}`, {name: joinRequest.user.name}),
-                okButton: I18n.t(`joinRequestManagement.${approved ? "approve" : "deny"}`)
-            });
-        } else {
-            approvalJoinRequest(joinRequest.id, approved, authorities.GUEST).then(() => {
-                setConfirmation({});
+    const doApprove = (joinRequest, approved) => {
+        setProcessing(ids => [...ids, joinRequest.id]);
+        approvalJoinRequest(joinRequest.id, approved, authorities.GUEST)
+            .then(() => {
                 setFlash(I18n.t(`joinRequestManagement.flash.${approved ? "approved" : "denied"}`, {name: joinRequest.user.name}));
                 refreshState();
             })
-        }
+            //The error itself is handled in the API
+            .catch(() => setProcessing(ids => ids.filter(id => id !== joinRequest.id)));
     }
 
     const doApproveAll = confirmationRequired => {
@@ -68,27 +55,17 @@ export const JoinRequestManagement = ({organization, currentUserAuthority, refre
         }
     }
 
-    const renderMenu = joinRequest => {
+    const renderButtons = joinRequest => {
+        const disabled = processing.includes(joinRequest.id);
         return (
-            <DropdownMenu>
-                <DropdownMenuTrigger render={
-                    <Button variant="ghost" size="icon">
-                        <MenuIcon weight="bold" size={34} className="size-[34px]"/>
-                    </Button>
-                }/>
-                <DropdownMenuContent align="end" className="action-menu-content">
-                    <DropdownMenuGroup>
-                        <DropdownMenuItem onClick={() => doApprove(joinRequest, true, true)}>
-                            <CheckIcon/>
-                            {I18n.t("joinRequestManagement.approve")}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => doApprove(joinRequest, false, true)}>
-                            <TrashIcon/>
-                            {I18n.t("joinRequestManagement.deny")}
-                        </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="join-request-buttons">
+                <Button size="sm" disabled={disabled} onClick={() => doApprove(joinRequest, true)}>
+                    {I18n.t("joinRequestManagement.approve")}
+                </Button>
+                <Button size="sm" variant="outline" disabled={disabled} onClick={() => doApprove(joinRequest, false)}>
+                    {I18n.t("joinRequestManagement.deny")}
+                </Button>
+            </div>
         )
     }
 
@@ -124,7 +101,7 @@ export const JoinRequestManagement = ({organization, currentUserAuthority, refre
                     if (currentUserAuthority !== authorities.ADMIN) {
                         return null;
                     }
-                    return renderMenu(joinRequest);
+                    return renderButtons(joinRequest);
                 }
             }
         ]
