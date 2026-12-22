@@ -10,6 +10,7 @@ import access.exception.JiraUnavailableException;
 import access.exception.NotFoundException;
 import access.jira.JiraClient;
 import access.jira.JiraIssue;
+import access.jira.JiraTicketType;
 import access.manage.ChangeRequest;
 import access.manage.ConnectionProviderConverter;
 import access.manage.ListMerger;
@@ -517,7 +518,8 @@ public class ConnectionController implements UserAccessRights {
             summary,
             connection.getProtocol(),
             user.getEmail(),
-            connection.getManageIdentifier()
+            connection.getManageIdentifier(),
+            JiraTicketType.PRODUCTION_REQUEST
         );
         JiraClient.JiraCreateResult jiraResult = jiraClient.create(jiraIssue,false);
         String jiraKey = jiraResult.keyOrPlaceholder();
@@ -632,7 +634,8 @@ public class ConnectionController implements UserAccessRights {
             summary,
             connection.getProtocol(),
             user.getEmail(),
-            connection.getManageIdentifier()
+            connection.getManageIdentifier(),
+            JiraTicketType.CHANGE_REQUEST
         ),false);
         String jiraKey = jiraResult.keyOrPlaceholder();
         Map<String, Object> auditData = Map.of("user", user.getEmail(),
@@ -748,7 +751,8 @@ public class ConnectionController implements UserAccessRights {
                     summary,
                     connection.getProtocol(),
                     user.getEmail(),
-                    null
+                    null,
+                    JiraTicketType.CHANGE_REQUEST
                 ),false);
                 String jiraKey = jiraResult.keyOrPlaceholder();
                 Map<String, Object> auditData = Map.of("user", user.getEmail(),

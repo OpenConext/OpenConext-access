@@ -12,6 +12,7 @@ import access.exception.NotAllowedException;
 import access.exception.NotFoundException;
 import access.jira.JiraClient;
 import access.jira.JiraIssue;
+import access.jira.JiraTicketType;
 import access.mail.MailBox;
 import access.manage.ChangeRequest;
 import access.manage.DashBoardConnectionOption;
@@ -184,7 +185,8 @@ public class IdentityProviderController implements UserAccessRights {
                 summary,
                 EntityType.valueOf((String) serviceProvider.get("type")),
                 email,
-                null
+                null,
+                JiraTicketType.ACTIVATION_REQUEST
         ),false);
         String jiraKey = jiraResult.keyOrPlaceholder();
         Map<String, Object> auditData = Map.of("user", email,
@@ -256,7 +258,8 @@ public class IdentityProviderController implements UserAccessRights {
                 summary,
                 EntityType.valueOf((String) serviceProvider.get("type")),
                 user.getEmail(),
-                null
+                null,
+                JiraTicketType.DEACTIVATION_REQUEST
         ),false);
         String jiraKey = jiraResult.keyOrPlaceholder();
         Map<String,Object> auditData = Map.of("user", user.getEmail(),

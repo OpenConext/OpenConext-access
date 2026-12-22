@@ -94,6 +94,9 @@ class ConnectionControllerJiraUnavailableTest extends AbstractTest {
             //went wrong, even though the change request below was created successfully
             .statusCode(502);
 
+        verify(postRequestedFor(urlPathMatching("/issue"))
+            .withRequestBody(matchingJsonPath("$.fields.customfield_19100", equalTo("SAD ChangeRequest"))));
+
         //The change request must have been created in Manage - this is the bug being fixed
         verify(postRequestedFor(urlPathMatching("/manage/api/internal/change-requests")));
 

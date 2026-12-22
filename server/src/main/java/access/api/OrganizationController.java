@@ -289,6 +289,7 @@ public class OrganizationController implements UserAccessRights {
                 summary,
                 EntityType.oidc10_rp,
                 user.getEmail(),
+                null,
                 null
             ),false);
             String jiraKey = jiraResult.keyOrPlaceholder();

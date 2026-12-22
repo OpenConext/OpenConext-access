@@ -124,6 +124,7 @@ public class ContractController implements UserAccessRights {
                 summary,
                 EntityType.oidc10_rp,
                 user.getEmail(),
+                null,
                 null
             ), true);
             String jiraKey = jiraResult.keyOrPlaceholder();

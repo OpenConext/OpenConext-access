@@ -124,6 +124,9 @@ public class JiraClient {
         } else {
             fields.put("customfield_" + accessRequestTypeCustomField(), "SURF Access");
         }
+        if (!isQtc && issue.getTicketType() != null) {
+            fields.put("customfield_" + accessRequestTypeCustomField(), issue.getTicketType().getValue());
+        }
         fields.put("summary", issue.getSummary());
         fields.put("description", issue.getDescription());
         //We don't send keys with null or empty values

@@ -47,6 +47,7 @@ class JiraClientTest extends AbstractMailTest {
                 "summary",
                 EntityType.saml20_sp,
                 "mail@to.org",
+                null,
                 null), false);
         assertEquals("CTX-1000", result.key());
         assertEquals("CTX-1000", result.keyOrPlaceholder());
@@ -67,6 +68,7 @@ class JiraClientTest extends AbstractMailTest {
             "summary",
             null,
             "mail@to.org",
+            null,
             null), true);
         assertEquals("QTC-1000", result.key());
         assertEquals("QTC-1000", result.keyOrPlaceholder());
@@ -86,11 +88,36 @@ class JiraClientTest extends AbstractMailTest {
                 "summary",
                 EntityType.saml20_sp,
                 "mail@to.org",
-                "manage-identifier-123"), false);
+                "manage-identifier-123",
+                null), false);
 
         verify(postRequestedFor(urlPathMatching("/issue"))
                 .withRequestBody(matchingJsonPath("$.fields.customfield_13804",
                         equalTo("http://localhost:3002/application-detail/saml20_sp/manage-identifier-123"))));
+        verify(postRequestedFor(urlPathMatching("/issue"))
+                .withRequestBody(notMatching(".*customfield_19100.*")));
+    }
+
+    @SneakyThrows
+    @Test
+    void createSendsTicketType() {
+        stubFor(post(urlPathMatching("/issue")).willReturn(aResponse()
+                .withHeader("Content-Type", "application/json")
+                .withBody(objectMapper.writeValueAsString(Map.of("key", "CTX-1000")))));
+
+        jiraClient.create(new JiraIssue(
+                "serviceProviderEntityID",
+                "identityProviderEntityID",
+                "description",
+                "summary",
+                EntityType.saml20_sp,
+                "mail@to.org",
+                null,
+                JiraTicketType.CHANGE_REQUEST), false);
+
+        verify(postRequestedFor(urlPathMatching("/issue"))
+                .withRequestBody(matchingJsonPath("$.fields.issuetype.id", equalTo("11300")))
+                .withRequestBody(matchingJsonPath("$.fields.customfield_19100", equalTo("SAD ChangeRequest"))));
     }
 
     @Test
@@ -121,6 +148,7 @@ class JiraClientTest extends AbstractMailTest {
                 "summary",
                 EntityType.saml20_sp,
                 "mail@to.org",
+                null,
                 null),false);
 
         assertTrue(result.error() instanceof HttpClientErrorException);

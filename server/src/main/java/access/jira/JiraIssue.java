@@ -20,5 +20,6 @@ public class JiraIssue {
     private EntityType entityType;
     private String emailTo;
     private String manageIdentifier;
+    private JiraTicketType ticketType;
 
 }
