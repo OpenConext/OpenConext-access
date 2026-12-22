@@ -804,15 +804,11 @@ const pt: AppTranslation = {
         maintain: "Gerir a equipa {{name}}",
         searchPlaceHolder: "Procurar membros",
         new: "Convidar membro da equipa",
-        deleteConfirmation: "Tem a certeza de que quer remover a adesão de {{name}} à organização?",
         deleteDemotion: "Tem a certeza de que já não quer ser administrador? Isto não pode ser revertido",
         flash: {
             deleted: "A adesão de {{name}} à organização foi removida",
             updated: "A adesão de {{name}} à organização foi atualizada",
         },
-        makeAdmin: "Tornar administrador",
-        makeMember: "Tornar membro",
-        makeGuest: "Tornar convidado",
         explanations: {
             title: "Funções do {{productName}}",
             admin: "Administrador",

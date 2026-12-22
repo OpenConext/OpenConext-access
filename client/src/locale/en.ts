@@ -804,15 +804,11 @@ const en: AppTranslation = {
         maintain: "Manage the {{name}} team",
         searchPlaceHolder: "Search for members",
         new: "Invite team member",
-        deleteConfirmation: "Are you sure you want to remove the organisation membership of {{name}}?",
         deleteDemotion: "Are you sure you no longer want to be an admin? This cannot be undone.",
         flash: {
             deleted: "The organisation membership of {{name}} has been removed",
             updated: "The organisation membership of {{name}} has been updated",
         },
-        makeAdmin: "Make admin",
-        makeMember: "Make member",
-        makeGuest: "Make guest",
         explanations: {
             title: "{{productName}} roles",
             admin: "Admin",

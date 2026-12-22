@@ -6,34 +6,38 @@
     table.invitationsManagement {
 
         thead {
-            th.mail {
+            th.email {
                 width: 20%;
             }
 
-            th.user__name {
+            th.inviter__name {
                 width: 20%;
             }
 
             th.role {
-                width: 15%;
+                width: 12%;
             }
 
             th.createdAt {
-                width: 15%;
+                width: 12%;
             }
 
             th.expiryDate {
-                width: 15%;
+                width: 12%;
             }
 
             th.buttons {
-                width: 15%;
+                width: 24%;
             }
         }
 
         tbody {
-            td.buttons {
-                text-align: right;
+            .invitation-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: $gap-xs;
+                padding-right: 4px;
             }
 
         }

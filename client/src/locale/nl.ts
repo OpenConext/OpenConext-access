@@ -792,15 +792,11 @@ const nl: AppTranslation = {
         maintain: "Beheer het {{name}}‑team",
         searchPlaceHolder: "Zoek leden",
         new: "Teamlid uitnodigen",
-        deleteConfirmation: "Weet je zeker dat je het organisatielidmaatschap van {{name}} wilt verwijderen?",
         deleteDemotion: "Weet je zeker dat je geen admin meer wilt zijn? Dit kun je niet ongedaan maken.",
         flash: {
             deleted: "Het organisatielidmaatschap van {{name}} is verwijderd",
             updated: "Het organisatielidmaatschap van {{name}} is bijgewerkt",
         },
-        makeAdmin: "Maak admin",
-        makeMember: "Maak lid",
-        makeGuest: "Maak gast",
         explanations: {
             title: "{{productName}}‑rollen",
             admin: "Admin",

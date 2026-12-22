@@ -9,17 +9,9 @@ import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
 import {deleteAllInvitations, deleteInvitation, resendInvitation} from "../api/index.js";
 import SelectField from "../components/SelectField.jsx";
 import {useAppStore} from "../stores/AppStore.js";
-import {ArrowRightIcon as ArrowRight, TrashIcon, DotsThreeIcon as MenuIcon} from "@phosphor-icons/react";
 import {isEmpty} from "../utils/Utils.js";
 import {useShallow} from "zustand/react/shallow";
-import {
-    Button,
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuTrigger
-} from "@surfnet/curve-react";
+import {Button} from "@surfnet/curve-react";
 
 const authorityOptions = [{value: "ALL", label: I18n.t("roles.all")}]
     .concat(allAuthorities.map(authority => ({
@@ -43,13 +35,13 @@ export const InvitationManagement = ({organization, currentUserAuthority, refres
                 open: true,
                 cancel: () => setConfirmation({open: false}),
                 action: () => doDelete(invitation, false),
-                question: I18n.t("invitationsManagement.deleteConfirmation", {email: invitation.inviter.name}),
+                question: I18n.t("invitationsManagement.deleteConfirmation", {email: invitation.email}),
                 okButton: I18n.t("invitationsManagement.revoke")
             });
         } else {
             deleteInvitation(invitation).then(() => {
                 setConfirmation({});
-                setFlash(I18n.t("invitationsManagement.flashReminderSent"));
+                setFlash(I18n.t("invitationsManagement.flashDelete"));
                 refreshState();
             })
         }
@@ -79,7 +71,8 @@ export const InvitationManagement = ({organization, currentUserAuthority, refres
                 open: true,
                 cancel: () => setConfirmation({open: false}),
                 action: () => doResend(invitation, false),
-                question: I18n.t("invitationsManagement.resendConfirmation", {email: invitation.inviter.name}),
+                header: I18n.t("invitationsManagement.resend"),
+                question: I18n.t("invitationsManagement.resendConfirmation", {email: invitation.email}),
                 okButton: I18n.t("invitationsManagement.resend")
             });
         } else {
@@ -91,28 +84,16 @@ export const InvitationManagement = ({organization, currentUserAuthority, refres
         }
     }
 
-    const renderMenu = invitation => {
+    const renderButtons = invitation => {
         return (
-            <DropdownMenu>
-                <DropdownMenuTrigger render={
-                    <Button variant="ghost" size="icon">
-                        <MenuIcon weight="bold" size={34} className="size-[34px]"/>
-                    </Button>
-                }/>
-                <DropdownMenuContent align="end" className="action-menu-content">
-                    <DropdownMenuGroup>
-                        <DropdownMenuItem onClick={() => doResend(invitation, true)}>
-                            <ArrowRight/>
-                            {I18n.t("invitationsManagement.resend")}
-                        </DropdownMenuItem>
-                        {(currentUserAuthority === authorities.ADMIN || invitation.inviter?.user_id === currentUser.id) &&
-                            <DropdownMenuItem onClick={() => doDelete(invitation, true)}>
-                                <TrashIcon/>
-                                {I18n.t("invitationsManagement.revoke")}
-                            </DropdownMenuItem>}
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="invitation-buttons">
+                <Button size="sm" variant="outline" onClick={() => doResend(invitation, true)}>
+                    {I18n.t("invitationsManagement.resend")}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => doDelete(invitation, true)}>
+                    {I18n.t("invitationsManagement.revoke")}
+                </Button>
+            </div>
         )
     }
 
@@ -156,7 +137,7 @@ export const InvitationManagement = ({organization, currentUserAuthority, refres
                         invitation.intendedAuthority === authorities.ADMIN) {
                         return null;
                     }
-                    return renderMenu(invitation);
+                    return renderButtons(invitation);
                 }
             }
         ]
@@ -193,12 +174,12 @@ export const InvitationManagement = ({organization, currentUserAuthority, refres
         )
     };
 
-    const {open, cancel, action, question, okButton} = confirmation;
+    const {open, cancel, action, question, okButton, header} = confirmation;
     return (
         <div className="organization-invitations">
             {open && <ConfirmationDialog confirm={action}
                                          cancel={cancel}
-                                         confirmationHeader={I18n.t("forms.delete")}
+                                         confirmationHeader={header || I18n.t("forms.delete")}
                                          confirmationTxt={okButton}
                                          question={question}
             />}

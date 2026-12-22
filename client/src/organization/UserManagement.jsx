@@ -102,8 +102,7 @@ export const UserManagement = ({refreshUser}) => {
         switch (currentTab) {
             case  "team": {
                 return <TeamManagement organization={organization}
-                                       currentUserAuthority={currentUserAuthority}
-                                       refreshState={refreshState}/>;
+                                       currentUserAuthority={currentUserAuthority}/>;
             }
             case  "joins": {
                 return <JoinRequestManagement organization={organization}

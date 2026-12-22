@@ -17,32 +17,21 @@
 
         thead {
             th.user__name {
-                width: 45%;
+                width: 50%;
             }
 
             th.role {
-                width: 20%;
+                width: 25%;
             }
 
             th.createdAt {
-                width: 20%;
-            }
-
-            th.buttons {
-                width: 15%;
+                width: 25%;
             }
         }
 
         thead th.user__name,
         tbody td.user__name {
             padding-left: 16px;
-        }
-
-        tbody {
-            td.buttons {
-                text-align: right;
-            }
-
         }
     }
 
