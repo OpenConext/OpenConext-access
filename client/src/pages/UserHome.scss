@@ -2,15 +2,41 @@
 @use "../index";
 
 .home-container {
-    padding: 40px 50px 0 50px;
+    padding: 32px 40px;
     display: flex;
     flex-direction: column;
     gap: 24px;
 
+    &.member-home {
+        gap: 32px;
+    }
+
+    &.admin-home {
+        gap: 12px;
+
+        .open-tasks {
+            margin-top: 28px;
+        }
+    }
+
+    &.member-home, &.admin-home {
+        > * {
+            width: 100%;
+            max-width: 1200px;
+        }
+    }
+
     .home-welcome {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 16px;
+
+        h1 {
+            margin: 0;
+            font-size: var(--text-3xl-font-size, 36px);
+            line-height: var(--text-3xl-line-height, 40px);
+            font-weight: var(--font-weight-bold, 700);
+        }
 
         p {
             margin: 0;
@@ -20,7 +46,7 @@
     .info-container {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
+        gap: 24px;
         width: 100%;
         @include index.page-media;
         // Three cards side by side as long as they fit, then two, and only stack on mobile.
@@ -41,18 +67,20 @@
             flex: 1;
             flex-direction: column;
             align-items: flex-start;
-            gap: 8px;
+            gap: 4px;
+            padding: 0 24px;
         }
 
         [data-slot="card-title"] {
-            font-size: var(--text-xl-font-size);
-            line-height: var(--text-xl-line-height);
+            font-size: var(--text-base-font-size);
+            line-height: var(--text-base-line-height);
             font-weight: var(--font-weight-semibold);
         }
 
         // The whole card is clickable (see welcome-card onClick in UserHome.jsx)
         .welcome-card {
             cursor: pointer;
+            padding: 20px 0;
 
             &:hover {
                 background-color: var(--alpha-30);
@@ -94,17 +122,6 @@
             flex-shrink: 0;
         }
 
-        // Only a few tiles: keep the width of a tile as it is with three tiles on a wide screen
-        &.zero-state {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: stretch;
-
-            .welcome-card {
-                flex: 0 1 440px;
-            }
-        }
-
         .link-blue {
             color: #053eaa;
         }
@@ -117,21 +134,20 @@
             color: #01653D;
         }
 
-        // Same colors as the link in the corresponding card (see .link-blue/
-        // .link-purple/.link-green above), on a light tint of that color.
+        // A light tint of the color of the link in the corresponding card
         .badge-blue {
             background-color: #eaf0fc;
-            color: #053eaa;
+            color: #0a0a0a;
         }
 
         .badge-purple {
-            background-color: #f3e8fd;
-            color: #420984;
+            background-color: #ede4fb;
+            color: #560bad;
         }
 
         .badge-green {
             background-color: #ddfdf0;
-            color: #01653D;
+            color: #0a0a0a;
         }
 
         // The colors above are dark shades meant for a light card; lighten them in dark mode.
@@ -163,12 +179,90 @@
     }
 }
 
-.home-container .waiting-illustration {
-    display: flex;
-    padding: 56px;
+//Nothing to manage yet: large tiles with an illustration, as wide as with three tiles on a wide screen
+.home-container.zero-state .info-container {
+    grid-template-columns: repeat(3, minmax(0, 440px));
+    @media (max-width: $tablet-width) {
+        grid-template-columns: repeat(2, minmax(0, 440px));
+    }
+    @media (max-width: $mobile-width) {
+        grid-template-columns: minmax(0, 440px);
+    }
 
-    svg {
-        width: 226px;
-        height: 129px;
+    .welcome-card {
+        padding: 24px 0;
+    }
+
+    [data-slot="card-content"] {
+        gap: 8px;
+    }
+
+    [data-slot="card-title"] {
+        font-size: var(--text-xl-font-size);
+        line-height: var(--text-xl-line-height);
+    }
+}
+
+//The home of a user who is waiting for the approval of a join request
+.home-container.waiting-for-membership {
+
+    .waiting-card {
+        position: relative;
+        width: 560px;
+        max-width: 100%;
+        height: 455px;
+        padding: 32px;
+        overflow: hidden;
+        background-color: var(--card, white);
+
+        [data-slot="alert"] {
+            align-content: center;
+            min-height: 80px;
+            //16px in the design, which does not count the border
+            padding: 15px;
+            gap: 0 8px;
+            border-radius: 8px;
+
+            > svg {
+                width: 24px;
+                height: 24px;
+            }
+        }
+
+        [data-slot="alert-title"] {
+            font-size: 16px;
+            line-height: 24px;
+            font-weight: var(--font-weight-medium, 500);
+        }
+    }
+
+    //The two layers of the illustration are positioned relative to each other as in the design
+    .waiting-illustration {
+        position: absolute;
+        top: 88px;
+        left: 88px;
+        width: 322px;
+        height: 301px;
+        //Half the size of the design, around the same center
+        transform: scale(0.5);
+
+        svg {
+            position: absolute;
+        }
+
+        .stamp {
+            top: 0;
+            left: 0;
+        }
+
+        .hand {
+            top: 47px;
+            left: 123px;
+        }
+
+        //The white areas only hide the lines behind them, so they follow the card in dark mode
+        :root.dark & [fill="white"] {
+            fill: var(--card);
+        }
     }
 }

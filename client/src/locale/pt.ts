@@ -226,13 +226,13 @@ const pt: AppTranslation = {
         newOrganizationDescription: "Normalmente analisamos os dados num prazo de 3 dias úteis. Pode começar de imediato.",
         newJoinRequestDescription: "O seu pedido para aderir a {{name}} foi enviado ao administrador.",
         title: "Bem-vindo ao {{productName}}",
-        subTitle: "O seu local central para aplicações e gestão de acessos",
+        subTitle: "O seu local central para aplicações e gestão de acessos.",
         appsCount: "{{count}} aplicações",
         appsYouManage: "Aplicações que gere",
         rolesYouManage: "Funções que gere",
         toMyApps: "Para as minhas aplicações",
         addApp: "Add app TODO",
-        toRoles: "Para as funções",
+        newInvitation: "Novo convite",
         usersCount: "{{count}} utilizadores",
         openTasks: {
             title: "Open tasks TODO",
@@ -257,10 +257,18 @@ const pt: AppTranslation = {
             description: "Descubra aplicações e ative-as para as pessoas da sua instituição",
             action: "Para o catálogo de aplicações",
         },
+        discoverAppsMember: {
+            title: "Descobrir aplicações",
+            description: "Veja que aplicações estão disponíveis e peça ao seu administrador para as ativar.",
+        },
         setupAccess: {
             title: "Configure o acesso",
             description: "Determine quem tem e quem não tem acesso às aplicações ativadas.",
             action: "Para as aplicações ativadas",
+        },
+        setupAccessMember: {
+            title: "Ver acesso",
+            description: "Veja a que aplicações a sua instituição dá acesso.",
         },
         catalogue: {
             title: "Catálogo de aplicações",

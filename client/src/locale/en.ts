@@ -226,13 +226,13 @@ const en: AppTranslation = {
         newOrganizationDescription: "We usually review the details within 3 working days. You can get started right away.",
         newJoinRequestDescription: "Your request to join {{name}} has been sent to the administrator.",
         title: "Welcome to {{productName}}",
-        subTitle: "Your central place for applications and access management",
+        subTitle: "Your central place for applications and access management.",
         appsCount: "{{count}} apps",
         appsYouManage: "Apps you manage",
         rolesYouManage: "Roles you manage",
         toMyApps: "Para as minhas aplicações TODO",
         addApp: "Add app",
-        toRoles: "Go to roles",
+        newInvitation: "New invitation",
         usersCount: "{{count}} users",
         openTasks: {
             title: "Open tasks",
@@ -257,10 +257,18 @@ const en: AppTranslation = {
             description: "Find new applications and activate them for your institution.",
             action: "Go to app catalogue",
         },
+        discoverAppsMember: {
+            title: "Discover apps",
+            description: "See which applications are available and ask your administrator to activate them.",
+        },
         setupAccess: {
             title: "Set up access",
             description: "Determine who has access to your activated applications.",
             action: "Go to activated apps",
+        },
+        setupAccessMember: {
+            title: "View access",
+            description: "See which apps your institution gives access to.",
         },
         catalogue: {
             title: "App catalogue",

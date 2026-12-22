@@ -170,6 +170,12 @@ export const inviteRoleHref = (config, roleId, organizationId) => {
     return baseUrl ? withCrossAppParams(`${baseUrl}/roles/roles/${roleId}`, organizationId) : inviteMenuItem().path;
 }
 
+//The form in Invite to invite users for one or more roles
+export const inviteNewInvitationHref = (config, organizationId) => {
+    const baseUrl = inviteBaseUrl(config);
+    return baseUrl ? withCrossAppParams(`${baseUrl}/roles/invitation/new`, organizationId) : inviteMenuItem().path;
+}
+
 export const activeMenuItem = currentLocation => {
     const path = currentLocation.pathname;
     const items = [...allMenuGroups.map(group => group.items).flat(), supportMenuItem];

@@ -1,25 +1,14 @@
 import "./OpenTasks.scss";
-import React, {useEffect, useState} from "react";
+import React from "react";
 import {useNavigate} from "react-router";
 import {Badge, Button} from "@surfnet/curve-react";
 import {ArrowRightIcon} from "@phosphor-icons/react";
 import I18n from "../locale/I18n";
-import {auditLogTasks} from "../api/index.js";
-import {isEmpty} from "../utils/Utils.js";
 
 //The items that wait for an action of an institution admin, not bound to a period
-const OpenTasks = ({organizationId}) => {
+const OpenTasks = ({tasks, organizationId}) => {
 
     const navigate = useNavigate();
-    const [tasks, setTasks] = useState([]);
-
-    useEffect(() => {
-        auditLogTasks(organizationId).then(setTasks).catch(() => setTasks([]));
-    }, [organizationId]);
-
-    if (isEmpty(tasks)) {
-        return null;
-    }
 
     const destination = task => {
         switch (task.type) {
@@ -42,8 +31,7 @@ const OpenTasks = ({organizationId}) => {
         <section className="open-tasks">
             <div className="open-tasks-header">
                 <h2>{I18n.t("userHome.openTasks.title")}</h2>
-                <Badge variant="success">{tasks.length}</Badge>
-                <span className="spacer"/>
+                <Badge className="tasks-count">{tasks.length}</Badge>
             </div>
             <div className="task-list">
                 {tasks.map((task, index) => {
@@ -55,7 +43,7 @@ const OpenTasks = ({organizationId}) => {
                                 <span className="title">{I18n.t(`userHome.openTasks.${task.type}.title`, params(task))}</span>
                                 <span className="description">{I18n.t(`userHome.openTasks.${task.type}.description`, params(task))}</span>
                             </div>
-                            {path && <Button variant="outline" size="sm" onClick={() => navigate(path)}>
+                            {path && <Button variant="link" className="task-action" onClick={() => navigate(path)}>
                                 {I18n.t(`userHome.openTasks.${task.type}.action`)}
                                 <ArrowRightIcon/>
                             </Button>}

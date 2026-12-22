@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {afterEach, beforeEach, describe, expect, it} from "vitest";
 import I18n from "../../locale/I18n";
-import {inviteRoleHref, inviteRolesHref, withCrossAppParams} from "../../utils/MenuItems.js";
+import {inviteNewInvitationHref, inviteRoleHref, inviteRolesHref, withCrossAppParams} from "../../utils/MenuItems.js";
 
 let locale;
 beforeEach(() => {
@@ -18,6 +18,7 @@ describe("Invite hrefs", () => {
     it("carries the organization to Invite", () => {
         expect(inviteRolesHref(sameTab, 7)).toBe("http://invite.example.com/roles/home/roles?organizationId=7&lang=nl");
         expect(inviteRoleHref(sameTab, 3, 7)).toBe("http://invite.example.com/roles/roles/3?organizationId=7&lang=nl");
+        expect(inviteNewInvitationHref(sameTab, 7)).toBe("http://invite.example.com/roles/invitation/new?organizationId=7&lang=nl");
     });
 
     it("accepts a configured url with the old or new Invite path", () => {
@@ -32,6 +33,7 @@ describe("Invite hrefs", () => {
 
     it("keeps the internal path when Invite is not opened in the same tab", () => {
         expect(inviteRolesHref({invite: "http://invite.example.com"}, 7)).toBe("/external/invite");
+        expect(inviteNewInvitationHref({invite: "http://invite.example.com"}, 7)).toBe("/external/invite");
     });
 });
 

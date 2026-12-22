@@ -214,13 +214,13 @@ const nl: AppTranslation = {
         newOrganizationDescription: "We controleren de gegevens meestal binnen 3 werkdagen. Je kunt al direct aan de slag.",
         newJoinRequestDescription: "Je verzoek om lid te worden van {{name}} is naar de beheerder gestuurd.",
         title: "Welkom bij {{productName}}",
-        subTitle: "Jouw centrale plek voor applicaties en toegangsbeheer",
+        subTitle: "Jouw centrale plek voor applicaties en toegangsbeheer.",
         appsCount: "{{count}} apps",
         appsYouManage: "Apps die je beheert",
         rolesYouManage: "Rollen die je beheert",
         toMyApps: "Para as minhas aplicações TODO TODO",
         addApp: "App toevoegen",
-        toRoles: "Naar rollen",
+        newInvitation: "Nieuwe uitnodiging",
         usersCount: "{{count}} gebruikers",
         openTasks: {
             title: "Openstaande taken",
@@ -245,10 +245,18 @@ const nl: AppTranslation = {
             description: "Vind nieuwe applicaties en activeer deze voor je instelling.",
             action: "Naar app-catalogus",
         },
+        discoverAppsMember: {
+            title: "Apps ontdekken",
+            description: "Bekijk welke applicaties beschikbaar zijn en vraag activering aan bij je beheerder.",
+        },
         setupAccess: {
             title: "Toegang instellen",
             description: "Bepaal wie er toegang heeft tot je geactiveerde applicaties.",
             action: "Naar geactiveerde apps",
+        },
+        setupAccessMember: {
+            title: "Toegang bekijken",
+            description: "Bekijk tot welke apps jouw instelling toegang geeft.",
         },
         catalogue: {
             title: "App-catalogus",
