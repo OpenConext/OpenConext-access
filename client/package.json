@@ -65,7 +65,7 @@
     "eslint-plugin-react-refresh": "0.5.8",
     "globals": "^17.15.0",
     "http-proxy-middleware": "^4.2.2",
-    "sass": "^1.109.0",
+    "sass": "^2.2.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
