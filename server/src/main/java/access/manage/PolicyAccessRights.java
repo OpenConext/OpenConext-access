@@ -21,16 +21,8 @@ public interface PolicyAccessRights {
         if (user.isSuperUser()) {
             return;
         }
-        Map<String, Object> identityProvider = manage.providerByManageIdentifier(EntityType.saml20_idp, organization.getManageIdentifier());
-        Map<String, Object> data = getData(identityProvider);
-        List<String> entityId = List.of((String) data.get("entityid"));
-        //Is the IdP of the Policy the same as the IdP of the User?
-        if (!policyDefinition.getIdentityProviderIds().stream()
-                .map(policyProvider -> policyProvider.getName())
-                .toList()
-                .equals(entityId)) {
-            throwUserRestrictionException(user, policyDefinition);
-        }
+        Map<String, Object> data = identityProviderData(manage, organization);
+        confirmSameIdentityProvider(user, policyDefinition, data);
         //All SP's must be linked to the IdP of the user (=authenticatingAuthority of the User)
         List<String> serviceProviderIdentifiers = policyDefinition.getServiceProviderIds().stream()
                 .map(policyProvider -> policyProvider.getName())
@@ -40,6 +32,37 @@ public interface PolicyAccessRights {
                 .map(allowedEntry -> allowedEntry.get("name"))
                 .toList();
         if (!new HashSet<>(allowedEntities).containsAll(serviceProviderIdentifiers)) {
+            throwUserRestrictionException(user, policyDefinition);
+        }
+    }
+
+    /**
+     * Is the existing policy owned by the IdP of the organization? The SP's of the policy are deliberately not checked,
+     * otherwise a policy can't be changed anymore after one of its SP's is disconnected from the IdP.
+     */
+    default void confirmPolicyOwnership(User user,
+                                        PolicyDefinition existingPolicyDefinition,
+                                        Manage manage,
+                                        Organization organization) {
+        if (user.isSuperUser()) {
+            return;
+        }
+        confirmSameIdentityProvider(user, existingPolicyDefinition, identityProviderData(manage, organization));
+    }
+
+    private Map<String, Object> identityProviderData(Manage manage, Organization organization) {
+        return getData(manage.providerByManageIdentifier(EntityType.saml20_idp, organization.getManageIdentifier()));
+    }
+
+    private void confirmSameIdentityProvider(User user,
+                                             PolicyDefinition policyDefinition,
+                                             Map<String, Object> identityProviderData) {
+        List<String> entityId = List.of((String) identityProviderData.get("entityid"));
+        //Is the IdP of the Policy the same as the IdP of the User?
+        if (!policyDefinition.getIdentityProviderIds().stream()
+                .map(policyProvider -> policyProvider.getName())
+                .toList()
+                .equals(entityId)) {
             throwUserRestrictionException(user, policyDefinition);
         }
     }

@@ -59,6 +59,25 @@ class PolicyAccessRightsTest {
         policyAccessRights.confirmPolicyAccess(user, policyDefinition, manage, getOrganization());
     }
 
+    @Test
+    void confirmPolicyOwnership() {
+        User user = new User(false, Map.of());
+        Organization organization = getOrganization();
+        when(manage.providerByManageIdentifier(EntityType.saml20_idp, organization.getManageIdentifier()))
+                .thenReturn(this.identityProvider());
+        PolicyDefinition policyDefinition = new PolicyDefinition();
+        //A policy without IdP's is applicable for all IdP's
+        assertThrows(UserRestrictionException.class, () -> policyAccessRights.confirmPolicyOwnership(user, policyDefinition, manage, organization));
+
+        policyDefinition.setIdentityProviderIds(List.of(new PolicyProvider("http://other-idp")));
+        assertThrows(UserRestrictionException.class, () -> policyAccessRights.confirmPolicyOwnership(user, policyDefinition, manage, organization));
+
+        policyDefinition.setIdentityProviderIds(List.of(new PolicyProvider("http://mock-idp")));
+        //SP's that are no longer connected do not matter for the ownership
+        policyDefinition.setServiceProviderIds(List.of(new PolicyProvider("http://disconnected-sp")));
+        policyAccessRights.confirmPolicyOwnership(user, policyDefinition, manage, organization);
+    }
+
     private Organization getOrganization() {
         Organization organization = new Organization();
         organization.setManageIdentifier("identifier");

@@ -4,7 +4,7 @@ import {isEmpty, stopEvent} from "../utils/Utils.js";
 import {PencilSimpleIcon as PencilIcon, TrashIcon, DotsThreeIcon as MenuIcon} from "@phosphor-icons/react";
 import React, {useState} from "react";
 import {Link, useNavigate} from "react-router";
-import {deleteApplicationById, identityProvidersByUsedConnectionsForApplication, policiesByServiceProviders} from "../api/index.js";
+import {deleteApplicationById, identityProvidersByUsedConnectionsForApplication, policiesByApplication} from "../api/index.js";
 import ConfirmationDialog from "./ConfirmationDialog.jsx";
 import {
     Badge,
@@ -46,12 +46,9 @@ export const ApplicationConnectionHeader = ({tabs, application, user, currentOrg
             setLoading(true);
             //First, fetch all the possible identityProviders affected by the deletion of this application,
             //and check if any of its connections have outstanding policies that block deletion
-            const entityIDs = (application.connections || [])
-                .map(c => c.entityID)
-                .filter(Boolean);
             Promise.all([
                 identityProvidersByUsedConnectionsForApplication(application.id),
-                policiesByServiceProviders(entityIDs)
+                policiesByApplication(application.id)
             ]).then(([idpRes, policiesRes]) => {
                 setLoading(false);
                 if (policiesRes.length > 0) {

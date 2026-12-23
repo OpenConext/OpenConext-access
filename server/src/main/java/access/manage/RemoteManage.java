@@ -28,6 +28,7 @@ import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static access.manage.ManageData.*;
@@ -462,9 +463,13 @@ public class RemoteManage implements Manage {
     }
 
     @Override
-    public List<Map<String, Object>> uniquePolicyName(Map<String, Object> properties) {
-        String policyUrl = String.format("%s/manage/api/internal/uniquePolicyName/policy", url);
-        return post(policyUrl, properties, List.class);
+    public List<Map<String, Object>> uniquePolicyName(String name) {
+        //The uniquePolicyName endpoint of Manage does not escape the name in the regular expression, so '.*' matches all
+        Map<String, Object> query = Map.of(
+            "data.name", Map.of("$regex", "^" + Pattern.quote(name) + "$", "$options", "i")
+        );
+        String policyUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.policy);
+        return post(policyUrl, query, List.class);
     }
 
     @Override

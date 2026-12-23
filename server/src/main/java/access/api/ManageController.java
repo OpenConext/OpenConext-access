@@ -84,6 +84,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import static access.api.Results.createResult;
 import static access.manage.ManageData.getData;
@@ -95,6 +96,9 @@ import static access.manage.ManageData.getData;
 public class ManageController implements UserAccessRights, PolicyAccessRights {
 
     private static final Log LOG = LogFactory.getLog(ManageController.class);
+    private static final Pattern POLICY_ID_PATTERN = Pattern.compile("[\\w-]+");
+    //Identifiers of a policy, assigned by Manage
+    private static final List<String> POLICY_IMMUTABLE_ATTRIBUTES = List.of("eid", "policyId");
 
     private final MetaDataFeedParser metaDataFeedParser = new MetaDataFeedParser();
     private final Manage manage;
@@ -403,16 +407,38 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
         return ResponseEntity.ok(serviceProviders);
     }
 
-    @PostMapping("/policies/by-service-providers")
-    public ResponseEntity<List<Map<String, Object>>> policiesByServiceProviders(
+    @Transactional(readOnly = true)
+    @GetMapping("/policies/by-application/{applicationId}")
+    public ResponseEntity<List<Map<String, Object>>> policiesByApplication(
             @Parameter(hidden = true) User user,
-            @RequestBody List<String> serviceProviderEntityIds) {
-        LOG.debug("/policiesByServiceProviders for " + serviceProviderEntityIds);
+            @PathVariable Long applicationId,
+            @RequestParam(value = "connectionId", required = false) Long connectionId) {
+        LOG.debug("/policiesByApplication for application " + applicationId + " by " + user.getEmail());
+
+        Application application = applicationRepository.findDetailsById(applicationId)
+                .orElseThrow(() -> new NotFoundException("Application not found"));
+        user = reinitializeUser(user, userRepository);
+        confirmApplicationWriteAccess(user, application);
+
+        List<Connection> connections = application.getConnections().stream()
+                .filter(connection -> connectionId == null || connectionId.equals(connection.getId()))
+                .toList();
+        if (connectionId != null && connections.isEmpty()) {
+            throw new NotFoundException("Connection not found");
+        }
+        //Never use entityIDs from the client, as this would expose the policies of all other applications
+        List<String> serviceProviderEntityIds = connections.stream()
+                .map(connection -> (String) connection.getMetaData().get("entityID"))
+                .filter(StringUtils::hasText)
+                .distinct()
+                .toList();
         List<Map<String, Object>> policies = manage.policiesByServiceProviders(serviceProviderEntityIds);
         //We need to send the identityProviderIds and serviceProviderIds for the client to check if the policy is owned
         List<Map<String, Object>> policyDataList = policies.stream().map(policy -> {
             Map<String, Object> data = getData(policy);
-            return Map.of("identityProviderIds", data.get("identityProviderIds"), "serviceProviderIds", data.get("serviceProviderIds"));
+            return Map.of(
+                    "identityProviderIds", data.getOrDefault("identityProviderIds", List.of()),
+                    "serviceProviderIds", data.getOrDefault("serviceProviderIds", List.of()));
         }).toList();
         return ResponseEntity.ok(policyDataList);
     }
@@ -472,8 +498,12 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
         Organization organization = organizationRepository.getReferenceById(organizationId);
 
         policyAccessAllowed(user, policy, organization);
-        Map<String, Object> created = manage.createPolicy(policy);
-        auditPolicy(user, organization, AuditAction.POLICY_CREATED, policy);
+        //Never trust the type, id or version from the client, only the data is authorized
+        Map<String, Object> newPolicy = new HashMap<>();
+        newPolicy.put("type", EntityType.policy.name());
+        newPolicy.put("data", getData(policy));
+        Map<String, Object> created = manage.createPolicy(newPolicy);
+        auditPolicy(user, organization, AuditAction.POLICY_CREATED, newPolicy);
         return ResponseEntity.ok(created);
     }
 
@@ -488,11 +518,16 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
         Organization organization = organizationRepository.getReferenceById(organizationId);
 
         policyAccessAllowed(user, policy, organization);
-        Map<String, Object> data = getData(policy);
-        String revisionNote = this.revisionNote("Policy", user, policy, data.get("serviceProviderIds").toString());
+        //The new data is allowed, but the existing policy that is overwritten must also be owned by the organization
+        Map<String, Object> existingPolicy = findExistingPolicy(policy.get("id"));
+        confirmPolicyOwnership(user, policyDefinition(existingPolicy), manage, organization);
+
+        Map<String, Object> policyUpdate = mergePolicyUpdate(existingPolicy, policy);
+        Map<String, Object> data = getData(policyUpdate);
+        String revisionNote = this.revisionNote("Policy", user, policyUpdate, data.get("serviceProviderIds").toString());
         data.put("revisionnote", revisionNote);
-        Map<String, Object> updated = manage.updatePolicy(policy);
-        auditPolicy(user, organization, AuditAction.POLICY_UPDATED, policy);
+        Map<String, Object> updated = manage.updatePolicy(policyUpdate);
+        auditPolicy(user, organization, AuditAction.POLICY_UPDATED, policyUpdate);
         return ResponseEntity.ok(updated);
     }
 
@@ -671,11 +706,24 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
 
 
     @PostMapping("/unique-policy-name")
-    public ResponseEntity<List<Map<String, Object>>> uniquePolicyName(@RequestBody Map<String, Object> properties) {
-        LOG.debug("/unique-entity-id for " + properties);
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> uniquePolicyName(@Parameter(hidden = true) User user,
+                                                                      @RequestParam("organizationId") Long organizationId,
+                                                                      @RequestBody Map<String, String> properties) {
+        LOG.debug("/unique-policy-name for " + properties + " by " + user.getEmail());
 
-        List<Map<String, Object>> policies = manage.uniquePolicyName(properties);
-        return ResponseEntity.ok(policies);
+        Organization organization = organizationRepository.getReferenceById(organizationId);
+        confirmInstitutionAdmin(user, organization);
+
+        String name = properties.get("name");
+        if (!StringUtils.hasText(name)) {
+            throw new InvalidInputException("Policy name is required");
+        }
+        //Callers only need to know whether the name is taken, never the policies of other organizations
+        List<Map<String, Object>> existence = manage.uniquePolicyName(name).stream()
+                .map(policy -> Map.<String, Object>of("name", name))
+                .toList();
+        return ResponseEntity.ok(existence);
     }
 
     @GetMapping("/autocomplete/{type}")
@@ -732,9 +780,44 @@ public class ManageController implements UserAccessRights, PolicyAccessRights {
 
     private void policyAccessAllowed(User user, Map<String, Object> policy, Organization organization) {
         confirmInstitutionAdmin(user, organization);
+        confirmPolicyAccess(user, policyDefinition(policy), manage, organization);
+    }
+
+    private PolicyDefinition policyDefinition(Map<String, Object> policy) {
         //We don't want to use PolicyDefinition as @RequestBody, because the template from Manage is leading
-        PolicyDefinition policyDefinition = this.objectMapper.convertValue(policy.get("data"), PolicyDefinition.class);
-        confirmPolicyAccess(user, policyDefinition, manage, organization);
+        return this.objectMapper.convertValue(policy.get("data"), PolicyDefinition.class);
+    }
+
+    private Map<String, Object> findExistingPolicy(Object policyId) {
+        //The id is provided by the client and ends up in the path of the Manage URL
+        if (!(policyId instanceof String id) || !POLICY_ID_PATTERN.matcher(id).matches()) {
+            throw new InvalidInputException("Invalid policy id");
+        }
+        Map<String, Object> existingPolicy = manage.providerByManageIdentifier(EntityType.policy, id);
+        if (existingPolicy == null || !id.equals(existingPolicy.get("id")) ||
+                !EntityType.policy.name().equals(existingPolicy.get("type"))) {
+            throw new NotFoundException("Policy not found: " + id);
+        }
+        return existingPolicy;
+    }
+
+    private Map<String, Object> mergePolicyUpdate(Map<String, Object> existingPolicy, Map<String, Object> policy) {
+        //The existing policy is leading for everything but the data, as Manage trusts the metadata we send
+        Map<String, Object> policyUpdate = new HashMap<>(existingPolicy);
+        if (policy.get("version") != null) {
+            //Optimistic locking in Manage, based on the version the user has edited
+            policyUpdate.put("version", policy.get("version"));
+        }
+        Map<String, Object> existingData = getData(existingPolicy);
+        Map<String, Object> data = new HashMap<>(getData(policy));
+        POLICY_IMMUTABLE_ATTRIBUTES.forEach(attribute -> {
+            data.remove(attribute);
+            if (existingData.containsKey(attribute)) {
+                data.put(attribute, existingData.get(attribute));
+            }
+        });
+        policyUpdate.put("data", data);
+        return policyUpdate;
     }
 
     private Map<String, Object> getIdentityProvider(Organization organization) {

@@ -120,7 +120,7 @@ export const PolicyForm = ({
     const validatePolicyName = e => {
         const name = e.target.value.trim();
         if (!isEmpty(name) && name !== originalName) {
-            uniquePolicyName(name).then(res => {
+            uniquePolicyName(name, currentOrganization.id).then(res => {
                 setDuplicatePolicyName(res.length > 0);
             });
         }
@@ -136,7 +136,7 @@ export const PolicyForm = ({
                 okButton: I18n.t("forms.delete")
             });
         } else {
-            deletePolicy(policy)
+            deletePolicy(policy, currentOrganization.id)
                 .then(() => {
                     setConfirmation({});
                     refreshPolicies();

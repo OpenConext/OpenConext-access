@@ -45,7 +45,7 @@ import {
     newConnection,
     parseMedaData,
     parseMedaDataUrl,
-    policiesByServiceProviders,
+    policiesByApplication,
     relyingPartiesByOrganization,
     resetConnectionSecret,
     uniqueEntityID,
@@ -503,7 +503,7 @@ export const Connections = ({
             //and check if there are any outstanding policies that block deletion
             Promise.all([
                 identityProvidersByUsedConnection(connection.id),
-                policiesByServiceProviders(connection.entityID ? [connection.entityID] : [])
+                policiesByApplication(application.id, connection.id)
             ]).then(([idpRes, policiesRes]) => {
                 setLoading(false);
                 if (policiesRes.length > 0) {

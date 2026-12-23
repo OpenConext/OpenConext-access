@@ -381,9 +381,9 @@ public final class LocalManage implements Manage {
     }
 
     @Override
-    public List<Map<String, Object>> uniquePolicyName(Map<String, Object> properties) {
-        String name = (String) properties.get("name");
-        return policies.values().stream().filter(policy -> ((String) policy.get("name")).equalsIgnoreCase(name))
+    public List<Map<String, Object>> uniquePolicyName(String name) {
+        return policies.values().stream()
+                .filter(policy -> name.equalsIgnoreCase((String) getData(policy).get("name")))
                 .toList();
     }
 

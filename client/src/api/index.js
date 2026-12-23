@@ -353,16 +353,17 @@ export function updatePolicy(policy, organizationId) {
     return postPutJson(`/api/v1/manage/policies?organizationId=${organizationId}`, policy, "PUT");
 }
 
-export function uniquePolicyName(name) {
-    return postPutJson("/api/v1/manage/unique-policy-name", {name: name}, "POST");
+export function uniquePolicyName(name, organizationId) {
+    return postPutJson(`/api/v1/manage/unique-policy-name?organizationId=${organizationId}`, {name: name}, "POST");
 }
 
 export function deletePolicy(policy, organizationId) {
     return fetchDelete(`/api/v1/manage/policies/${policy.id}?organizationId=${organizationId}`);
 }
 
-export function policiesByServiceProviders(manageIdentifiers) {
-    return postPutJson("/api/v1/manage/policies/by-service-providers", manageIdentifiers, "POST");
+export function policiesByApplication(applicationId, connectionId = null) {
+    const queryPart = connectionId ? `?connectionId=${connectionId}` : "";
+    return fetchJson(`/api/v1/manage/policies/by-application/${applicationId}${queryPart}`);
 }
 
 export function allowedAttributes() {

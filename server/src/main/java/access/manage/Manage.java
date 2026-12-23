@@ -93,7 +93,7 @@ public interface Manage {
 
     Map<String, Object> updatePolicy(Map<String, Object> policy);
 
-    List<Map<String, Object>> uniquePolicyName(Map<String, Object> properties);
+    List<Map<String, Object>> uniquePolicyName(String name);
 
     Map<String, List<Map<String, Object>>> autoCompleteEntities(EntityType type, String query);
 

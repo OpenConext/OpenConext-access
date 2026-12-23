@@ -13,6 +13,8 @@ import tools.jackson.core.type.TypeReference;
 import com.nimbusds.jose.util.IOUtils;
 import io.restassured.common.mapper.TypeRef;
 import io.restassured.http.ContentType;
+import io.restassured.http.Method;
+import io.restassured.response.Response;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -21,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static io.restassured.RestAssured.given;
@@ -213,21 +216,77 @@ class ManageControllerTest extends AbstractTest {
 
     @SneakyThrows
     @Test
-    void policiesByServiceProviders() {
-        AccessCookieFilter accessCookieFilter = mockLoginFlow(ADMIN_SUB);
+    void policiesByApplication() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
         stubForPoliciesByServiceProviders();
 
         List<Map<String, Object>> policies = given()
                 .when()
                 .filter(accessCookieFilter.cookieFilter())
-                .header(csrfHeader(accessCookieFilter))
                 .accept(ContentType.JSON)
-                .contentType(ContentType.JSON)
-                .body(List.of("SURFACCESS-c85b455c-3f42-4945-b224-3ae433f2be0b"))
-                .post("/api/v1/manage/policies/by-service-providers")
+                .pathParam("applicationId", seedIdentifiers.get(BUDDY_CHECK))
+                .get("/api/v1/manage/policies/by-application/{applicationId}")
                 .as(new TypeRef<>() {
                 });
         assertEquals(1, policies.size());
+        assertEquals(Set.of("identityProviderIds", "serviceProviderIds"), policies.getFirst().keySet());
+        //The entityIDs are determined server side
+        verify(postRequestedFor(urlPathEqualTo("/manage/api/internal/rawSearch/policy"))
+                .withRequestBody(equalToJson("""
+                        {"data.serviceProviderIds.name": {"$in": ["https://engine.test.surfconext.nl"]}}
+                        """)));
+    }
+
+    @Test
+    void policiesByApplicationAndConnection() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(EXTERNAL_USER_SUB);
+        stubForPoliciesByServiceProviders();
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .pathParam("applicationId", seedIdentifiers.get(BUDDY_CHECK))
+                .queryParam("connectionId", seedIdentifiers.get(BUDDY_CHECK_TEST))
+                .get("/api/v1/manage/policies/by-application/{applicationId}")
+                .then()
+                .statusCode(HttpStatus.OK.value());
+    }
+
+    @Test
+    void policiesByApplicationConnectionOfOtherApplication() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .pathParam("applicationId", seedIdentifiers.get(TECHNO))
+                .queryParam("connectionId", seedIdentifiers.get(BUDDY_CHECK_TEST))
+                .get("/api/v1/manage/policies/by-application/{applicationId}")
+                .then()
+                .statusCode(HttpStatus.NOT_FOUND.value());
+    }
+
+    @Test
+    void policiesByApplicationForbidden() {
+        //Member of another organization
+        assertPoliciesByApplicationForbidden(GUEST_SUB, BUDDY_CHECK);
+        //Guest of the organization, without a membership of the application
+        assertPoliciesByApplicationForbidden(EXTERNAL_USER_SUB, TECHNO);
+        verify(0, postRequestedFor(urlPathEqualTo("/manage/api/internal/rawSearch/policy")));
+    }
+
+    private void assertPoliciesByApplicationForbidden(String sub, String applicationName) {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(sub);
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .pathParam("applicationId", seedIdentifiers.get(applicationName))
+                .get("/api/v1/manage/policies/by-application/{applicationId}")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
     }
 
     @SneakyThrows
@@ -415,24 +474,74 @@ class ManageControllerTest extends AbstractTest {
     }
 
     @Test
-    void uniquePolicyName() throws Exception {
-        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/me", ADMIN_SUB);
-        stubFor(post(urlPathMatching("/manage/api/internal/uniquePolicyName/policy"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json")
-                        .withBody("[]")
-                        .withStatus(200)));
+    void uniquePolicyName() {
+        //Regular expression and JSON characters must be treated as plain text
+        String name = ".*\"}, \"$where\": \"1";
+        stubForUniquePolicyName(localManage.providers(EntityType.policy));
 
-        List<Map<String, Object>> policies = given()
-                .when()
-                .filter(accessCookieFilter.cookieFilter())
-                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
-                .accept(ContentType.JSON)
-                .contentType(ContentType.JSON)
-                .body(Map.of("name", "policyName"))
-                .post("/api/v1/manage/unique-policy-name")
+        List<Map<String, Object>> policies = uniquePolicyName(MANAGE_SUB, Map.of("name", name))
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .as(new TypeRef<>() {
+                });
+        //Only the existence is returned, not the policies
+        assertEquals(List.of(Map.of("name", name), Map.of("name", name)), policies);
+
+        Map<String, Object> query = Map.of("data.name", Map.of("$regex", "^\\Q" + name + "\\E$", "$options", "i"));
+        verify(postRequestedFor(urlPathEqualTo("/manage/api/internal/rawSearch/policy"))
+                .withRequestBody(equalToJson(objectMapper.writeValueAsString(query))));
+    }
+
+    @Test
+    void uniquePolicyNameNotTaken() {
+        stubForUniquePolicyName(List.of());
+
+        List<Map<String, Object>> policies = uniquePolicyName(MANAGE_SUB, Map.of("name", "policyName"))
                 .as(new TypeRef<>() {
                 });
         assertEquals(0, policies.size());
+    }
+
+    @Test
+    void uniquePolicyNameInvalid() {
+        uniquePolicyName(MANAGE_SUB, Map.of("name", " "))
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+        uniquePolicyName(MANAGE_SUB, Map.of("name", Map.of("$ne", "nope")))
+                .then()
+                .statusCode(HttpStatus.BAD_REQUEST.value());
+        verify(0, postRequestedFor(urlPathEqualTo("/manage/api/internal/rawSearch/policy")));
+    }
+
+    @Test
+    void uniquePolicyNameForbidden() {
+        //Member of another organization and guest of the organization
+        List.of(GUEST_SUB, EXTERNAL_USER_SUB).forEach(sub ->
+                uniquePolicyName(sub, Map.of("name", ".*"))
+                        .then()
+                        .statusCode(HttpStatus.FORBIDDEN.value()));
+        verify(0, postRequestedFor(urlPathEqualTo("/manage/api/internal/rawSearch/policy")));
+    }
+
+    private void stubForUniquePolicyName(List<Map<String, Object>> policies) {
+        stubFor(post(urlPathEqualTo("/manage/api/internal/rawSearch/policy"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                        .withBody(objectMapper.writeValueAsString(policies))
+                        .withStatus(200)));
+    }
+
+    private Response uniquePolicyName(String sub, Map<String, Object> body) {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(sub);
+        return given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(csrfHeader(accessCookieFilter))
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("organizationId", seedIdentifiers.get(SHARE_LOGICS))
+                .body(body)
+                .post("/api/v1/manage/unique-policy-name");
     }
 
     @Test
@@ -460,6 +569,198 @@ class ManageControllerTest extends AbstractTest {
                 .as(new TypeRef<>() {
                 });
         assertEquals(policyFromDB, updatedPolicy);
+    }
+
+    @Test
+    void createPolicyInstitutionAdmin() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        Map<String, Object> policy = ownedPolicy();
+        stubForSavePolicy(policy);
+        //All but the data must be ignored
+        policy.put("type", EntityType.saml20_idp.name());
+        policy.put("id", "8");
+
+        savePolicy(Method.POST, policy)
+                .then()
+                .statusCode(HttpStatus.OK.value());
+
+        verify(postRequestedFor(urlPathEqualTo("/manage/api/internal/metadata"))
+                .withRequestBody(matchingJsonPath("$.type", equalTo("policy")))
+                .withRequestBody(matchingJsonPath("$.id", absent()))
+                .withRequestBody(matchingJsonPath("$.version", absent())));
+        assertAuditEvent(access.audit.AuditAction.POLICY_CREATED);
+    }
+
+    @Test
+    void createPolicyForbiddenForOtherIdentityProvider() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        Map<String, Object> policy = ownedPolicy();
+        ((Map<String, Object>) policy.get("data")).put("identityProviderIds", List.of(Map.of("name", "https://idp-uu")));
+
+        savePolicy(Method.POST, policy)
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+        verify(0, postRequestedFor(urlPathEqualTo("/manage/api/internal/metadata")));
+    }
+
+    @Test
+    void updatePolicyInstitutionAdmin() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        stubForExistingPolicy("1", ownedPolicy());
+        Map<String, Object> policy = ownedPolicy();
+        stubForSavePolicy(policy);
+        //The identifiers and type are determined by Manage
+        policy.put("type", EntityType.saml20_idp.name());
+        policy.put("version", 3);
+        policy.put("revision", Map.of("number", 99));
+        Map<String, Object> data = (Map<String, Object>) policy.get("data");
+        data.put("eid", 1);
+        data.put("policyId", "urn:surfconext:xacml:policy:id:other");
+        data.put("active", false);
+
+        savePolicy(Method.PUT, policy)
+                .then()
+                .statusCode(HttpStatus.OK.value());
+
+        verify(putRequestedFor(urlPathEqualTo("/manage/api/internal/metadata"))
+                .withRequestBody(matchingJsonPath("$.id", equalTo("1")))
+                .withRequestBody(matchingJsonPath("$.type", equalTo("policy")))
+                .withRequestBody(matchingJsonPath("$.version", equalTo("3")))
+                .withRequestBody(matchingJsonPath("$.revision.number", equalTo("0")))
+                .withRequestBody(matchingJsonPath("$.data.eid", equalTo("88260")))
+                .withRequestBody(matchingJsonPath("$.data.policyId",
+                        equalTo("urn:surfconext:xacml:policy:id:regular_test_policy")))
+                .withRequestBody(matchingJsonPath("$.data.active", equalTo("false"))));
+        assertAuditEvent(access.audit.AuditAction.POLICY_UPDATED);
+    }
+
+    @Test
+    void updatePolicyRemoveDisconnectedServiceProvider() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        Map<String, Object> existingPolicy = ownedPolicy();
+        ((Map<String, Object>) existingPolicy.get("data"))
+                .put("serviceProviderIds", List.of(Map.of("name", "https://network"), Map.of("name", "https://disconnected")));
+        stubForExistingPolicy("1", existingPolicy);
+        stubForSavePolicy(existingPolicy);
+
+        savePolicy(Method.PUT, ownedPolicy())
+                .then()
+                .statusCode(HttpStatus.OK.value());
+    }
+
+    @Test
+    void updatePolicyForbiddenForPolicyOfOtherOrganization() {
+        //The policy is owned by the IdP of another organization
+        assertUpdateExistingPolicyForbidden(List.of(Map.of("name", "https://idp-uu")));
+        //The policy is shared with the IdP of another organization
+        assertUpdateExistingPolicyForbidden(List.of(Map.of("name", "http://mock-idp"), Map.of("name", "https://idp-uu")));
+        //The policy is applicable for all IdP's
+        assertUpdateExistingPolicyForbidden(List.of());
+    }
+
+    private void assertUpdateExistingPolicyForbidden(List<Map<String, String>> identityProviderIds) {
+        String policyId = "29d9c813-441e-4cb7-adda-7a8b03d0b50f";
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        Map<String, Object> existingPolicy = ownedPolicy();
+        existingPolicy.put("id", policyId);
+        ((Map<String, Object>) existingPolicy.get("data")).put("identityProviderIds", identityProviderIds);
+        stubForExistingPolicy(policyId, existingPolicy);
+
+        //The data itself is allowed, but the id is of a policy that is not owned
+        Map<String, Object> policy = ownedPolicy();
+        policy.put("id", policyId);
+        savePolicy(Method.PUT, policy)
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+
+        verify(0, putRequestedFor(urlPathEqualTo("/manage/api/internal/metadata")));
+        assertNoAuditEvent(access.audit.AuditAction.POLICY_UPDATED);
+    }
+
+    @Test
+    void updatePolicyInvalidId() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        for (Object id : new Object[]{null, 1, "", "../saml20_idp/7", "1?a=b", "{id}"}) {
+            Map<String, Object> policy = ownedPolicy();
+            policy.put("id", id);
+            savePolicy(Method.PUT, policy)
+                    .then()
+                    .statusCode(HttpStatus.BAD_REQUEST.value());
+        }
+        verify(0, putRequestedFor(urlPathEqualTo("/manage/api/internal/metadata")));
+    }
+
+    private Map<String, Object> ownedPolicy() {
+        //Deep copy, see server/src/main/resources/manage/policy.json
+        return objectMapper.readValue(
+                objectMapper.writeValueAsString(localManage.providerByManageIdentifier(EntityType.policy, "1")),
+                new TypeReference<>() {
+                });
+    }
+
+    private void stubForExistingPolicy(String policyId, Map<String, Object> policy) {
+        stubFor(get(urlPathEqualTo("/manage/api/internal/metadata/policy/" + policyId))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                        .withBody(objectMapper.writeValueAsString(policy))
+                        .withStatus(200)));
+    }
+
+    private void stubForSavePolicy(Map<String, Object> policy) {
+        stubFor(any(urlPathEqualTo("/manage/api/internal/metadata"))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                        .withBody(objectMapper.writeValueAsString(policy))
+                        .withStatus(200)));
+    }
+
+    private Response savePolicy(Method method, Map<String, Object> policy) {
+        //MANAGE_SUB is an admin of ShareLogics and - unlike ADMIN_SUB - not a super user
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
+        return given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(csrfHeader(accessCookieFilter))
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("organizationId", seedIdentifiers.get(SHARE_LOGICS))
+                .body(policy)
+                .request(method, "/api/v1/manage/policies");
+    }
+
+    @Test
+    void deletePolicyInstitutionAdmin() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        stubForExistingPolicy("1", ownedPolicy());
+        stubFor(delete(urlPathEqualTo("/manage/api/internal/metadata/policy/1"))
+                .willReturn(aResponse().withStatus(204)));
+
+        deletePolicy("1")
+                .then()
+                .statusCode(HttpStatus.NO_CONTENT.value());
+    }
+
+    @Test
+    void deletePolicyForbiddenForPolicyOfOtherOrganization() {
+        stubForGetProvider(EntityType.saml20_idp, "7");
+        Map<String, Object> policy = ownedPolicy();
+        ((Map<String, Object>) policy.get("data")).put("identityProviderIds", List.of(Map.of("name", "https://idp-uu")));
+        stubForExistingPolicy("1", policy);
+
+        deletePolicy("1")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+        verify(0, deleteRequestedFor(urlPathEqualTo("/manage/api/internal/metadata/policy/1")));
+    }
+
+    private Response deletePolicy(String policyId) {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
+        return given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(csrfHeader(accessCookieFilter))
+                .accept(ContentType.JSON)
+                .queryParam("organizationId", seedIdentifiers.get(SHARE_LOGICS))
+                .pathParam("policyId", policyId)
+                .delete("/api/v1/manage/policies/{policyId}");
     }
 
     @Test
