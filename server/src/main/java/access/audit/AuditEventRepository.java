@@ -56,11 +56,22 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, Long> {
     @Query(value = "DELETE FROM audit_events WHERE organization_id = ?1 AND created_at < ?2 LIMIT 1000", nativeQuery = true)
     int purge(Long organizationId, Instant before);
 
+    //Only the actors with events matching the filters. Names are denormalised, so the latest one per actor is used
     @Query("""
-            SELECT DISTINCT e.actorUserId, e.actorName FROM audit_events e
-            WHERE e.organizationId = :organizationId AND e.actorUserId IS NOT NULL
+            SELECT e.actorUserId, e.actorName FROM audit_events e
+            WHERE e.id IN (
+                SELECT MAX(m.id) FROM audit_events m
+                WHERE m.organizationId = :organizationId AND m.createdAt >= :from AND m.createdAt < :to
+                  AND m.actorUserId IS NOT NULL
+                  AND m.category IN :categories
+                  AND (:query IS NULL OR LOWER(m.targetName) LIKE :query OR LOWER(m.actorName) LIKE :query)
+                GROUP BY m.actorUserId)
             ORDER BY e.actorName
             """)
-    List<Object[]> actors(@Param("organizationId") Long organizationId);
+    List<Object[]> actors(@Param("organizationId") Long organizationId,
+                          @Param("from") Instant from,
+                          @Param("to") Instant to,
+                          @Param("categories") Collection<AuditCategory> categories,
+                          @Param("query") String query);
 
 }

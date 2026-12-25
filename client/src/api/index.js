@@ -135,8 +135,12 @@ export function auditLogTasks(organizationId) {
     return fetchJson(`/api/v1/audit-log/tasks?organizationId=${organizationId}`);
 }
 
-export function auditLogActors(organizationId) {
-    return fetchJson(`/api/v1/audit-log/actors?organizationId=${organizationId}`);
+export function auditLogActors(organizationId, {from, to, category, query} = {}) {
+    const params = new URLSearchParams({organizationId});
+    Object.entries({from, to, category: Array.isArray(category) ? category.join(",") : category, query})
+        .filter(([, value]) => !isEmpty(value))
+        .forEach(([key, value]) => params.set(key, value));
+    return fetchJson(`/api/v1/audit-log/actors?${params.toString()}`);
 }
 
 //Organizations

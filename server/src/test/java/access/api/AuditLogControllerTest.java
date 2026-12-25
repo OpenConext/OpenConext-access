@@ -19,6 +19,7 @@ import org.springframework.http.HttpStatus;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -114,6 +115,44 @@ class AuditLogControllerTest extends AbstractTest {
                 .get("/api/v1/audit-log")
                 .then().extract().jsonPath().getLong("totalElements");
         assertEquals(1, both);
+    }
+
+    @Test
+    void actorsFollowTheFilters() {
+        AccessCookieFilter accessCookieFilter = mockLoginFlow(MANAGE_SUB);
+        changeAuthorityOfMember(accessCookieFilter);
+
+        assertEquals(1, actors(accessCookieFilter, Map.of()).size());
+        assertEquals(1, actors(accessCookieFilter, Map.of("category", "ORGANISATION")).size());
+        assertEquals(0, actors(accessCookieFilter, Map.of("category", "APPLICATION")).size());
+        assertEquals(0, actors(accessCookieFilter, Map.of("query", "nobody-by-this-name")).size());
+        assertEquals(0, actors(accessCookieFilter, Map.of("to", Instant.now().minus(1, ChronoUnit.DAYS).toString())).size());
+
+        //A renamed actor is listed once, with the latest name
+        AuditEvent previous = auditEventRepository.findAll().get(0);
+        AuditEvent renamed = new AuditEvent();
+        renamed.setOrganizationId(previous.getOrganizationId());
+        renamed.setActorUserId(previous.getActorUserId());
+        renamed.setActorName("New Name");
+        renamed.setCategory(previous.getCategory());
+        renamed.setAction(previous.getAction());
+        auditEventRepository.save(renamed);
+
+        List<Map<String, Object>> actors = actors(accessCookieFilter, Map.of());
+        assertEquals(1, actors.size());
+        assertEquals("New Name", actors.get(0).get("name"));
+    }
+
+    private List<Map<String, Object>> actors(AccessCookieFilter accessCookieFilter, Map<String, String> filters) {
+        return given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .queryParam("organizationId", shareLogicsId())
+                .queryParams(filters)
+                .get("/api/v1/audit-log/actors")
+                .as(new TypeRef<>() {
+                });
     }
 
     @Test

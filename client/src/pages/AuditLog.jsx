@@ -59,7 +59,8 @@ const AuditLog = () => {
     const [query, setQuery] = useState("");
     const [debouncedQuery, setDebouncedQuery] = useState("");
     const [days, setDays] = useState("7");
-    const [actorId, setActorId] = useState(ALL);
+    //The selected option is kept, so it can still be shown when other filters leave this actor without events
+    const [selectedActor, setSelectedActor] = useState(null);
     //The summary cards act as filters, no selected card means all categories
     const [categories, setCategories] = useState([]);
     const [pageNumber, setPageNumber] = useState(0);
@@ -90,11 +91,22 @@ const AuditLog = () => {
         return () => clearTimeout(timeout);
     }, [query]);
 
+    const actorId = selectedActor?.value ?? ALL;
+
+    //Only actors with events matching the other filters are offered
     useEffect(() => {
-        if (organizationId && isOrgAdmin) {
-            auditLogActors(organizationId).then(setActors).catch(() => setActors([]));
+        if (!organizationId || !isOrgAdmin) {
+            return;
         }
-    }, [organizationId, isOrgAdmin]);
+        let cancelled = false;
+        const {from, to} = periodRange(auditPeriods[days]);
+        auditLogActors(organizationId, {from, to, category: categories, query: debouncedQuery})
+            .then(result => !cancelled && setActors(result))
+            .catch(() => !cancelled && setActors([]));
+        return () => {
+            cancelled = true;
+        };
+    }, [organizationId, isOrgAdmin, days, categories, debouncedQuery]);
 
     useEffect(() => {
         if (!organizationId || !isOrgAdmin) {
@@ -137,8 +149,8 @@ const AuditLog = () => {
         setPageNumber(0);
     };
 
-    const changeFilter = setter => option => {
-        setter(option.value);
+    const changeActor = option => {
+        setSelectedActor(option && option.value !== ALL ? option : null);
         setPageNumber(0);
     };
 
@@ -150,8 +162,7 @@ const AuditLog = () => {
         ...actors.map(actor => ({value: String(actor.id), label: actor.name}))];
 
     //The actor is a filter like the categories, it is shown in the active filters
-    const actor = actors.find(a => String(a.id) === actorId);
-    const actorLabel = I18n.t("auditLog.filters.actor", {name: actor?.name || ""});
+    const actorLabel = I18n.t("auditLog.filters.actor", {name: selectedActor?.label || ""});
     const hasActiveFilters = !isEmpty(categories) || actorId !== ALL;
 
     const dayLabel = date => {
@@ -233,9 +244,9 @@ const AuditLog = () => {
                                  setDays(option.value);
                                  setPageNumber(0);
                              }}/>
-                <SelectField value={actorOptions.find(option => option.value === actorId)}
+                <SelectField value={selectedActor || actorOptions[0]}
                              options={actorOptions}
-                             onChange={changeFilter(setActorId)}/>
+                             onChange={changeActor}/>
             </div>
 
             <div className="summary">
@@ -279,17 +290,13 @@ const AuditLog = () => {
                     {actorLabel}
                     <button type="button"
                             aria-label={I18n.t("auditLog.filters.removeFilter", {filter: actorLabel})}
-                            onClick={() => {
-                                setActorId(ALL);
-                                setPageNumber(0);
-                            }}>
+                            onClick={() => changeActor(null)}>
                         <XIcon/>
                     </button>
                 </span>}
                 <button type="button" className="clear" onClick={() => {
                     setCategories([]);
-                    setActorId(ALL);
-                    setPageNumber(0);
+                    changeActor(null);
                 }}>{I18n.t("auditLog.filters.clearFilters")}</button>
                 <span className="spacer"/>
                 <span className="label">{I18n.t("auditLog.eventCount", {count: totalElements})}</span>

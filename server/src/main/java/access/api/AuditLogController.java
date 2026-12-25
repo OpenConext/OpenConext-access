@@ -76,12 +76,9 @@ public class AuditLogController implements UserAccessRights {
         Organization organization = institutionAdminOrganization(user, organizationId);
         changeRequestReconciler.reconcile(organization, false);
 
-        String pattern = StringUtils.hasText(query) ? "%" + query.trim().toLowerCase(Locale.ROOT) + "%" : null;
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE));
-        //No category means all of them, more categories can be selected at once
-        List<AuditCategory> selected = categories == null || categories.isEmpty() ? List.of(AuditCategory.values()) : categories;
         Page<AuditEvent> events = auditEventRepository.search(organization.getId(), start(from), end(to),
-                actorId, selected, pattern, pageRequest);
+                actorId, selected(categories), pattern(query), pageRequest);
         return ResponseEntity.ok(events);
     }
 
@@ -138,9 +135,14 @@ public class AuditLogController implements UserAccessRights {
 
     @GetMapping("/actors")
     public ResponseEntity<List<Map<String, Object>>> actors(@Parameter(hidden = true) User user,
-                                                            @RequestParam("organizationId") Long organizationId) {
+                                                            @RequestParam("organizationId") Long organizationId,
+                                                            @RequestParam(value = "from", required = false) Instant from,
+                                                            @RequestParam(value = "to", required = false) Instant to,
+                                                            @RequestParam(value = "category", required = false) List<AuditCategory> categories,
+                                                            @RequestParam(value = "query", required = false) String query) {
         Organization organization = institutionAdminOrganization(user, organizationId);
-        List<Map<String, Object>> actors = auditEventRepository.actors(organization.getId()).stream()
+        List<Map<String, Object>> actors = auditEventRepository
+                .actors(organization.getId(), start(from), end(to), selected(categories), pattern(query)).stream()
                 .map(row -> Map.of("id", row[0], "name", row[1] == null ? "" : row[1]))
                 .toList();
         return ResponseEntity.ok(actors);
@@ -151,6 +153,15 @@ public class AuditLogController implements UserAccessRights {
                 .orElseThrow(() -> new NotFoundException("Organization not found"));
         confirmOrganizationMembership(user, organization, Authority.ADMIN);
         return organization;
+    }
+
+    //No category means all of them, more categories can be selected at once
+    private List<AuditCategory> selected(List<AuditCategory> categories) {
+        return categories == null || categories.isEmpty() ? List.of(AuditCategory.values()) : categories;
+    }
+
+    private String pattern(String query) {
+        return StringUtils.hasText(query) ? "%" + query.trim().toLowerCase(Locale.ROOT) + "%" : null;
     }
 
     private Instant start(Instant from) {
