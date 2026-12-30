@@ -404,10 +404,10 @@
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.13.tgz#ddb77625ae341489dbb7ec477889fe340974fbbb"
   integrity sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==
 
-"@fontsource/caveat@^6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@fontsource/caveat/-/caveat-6.0.0.tgz#84b4a594837f7356a1dd91e415c71c3e45ca7ef8"
-  integrity sha512-F2+7r93mjaowUUAqIDzuvBhBnp58Tfu1HXWZVerpLK+f5qehEAUOVgeZuIqDxPvfQw2gVgDRUFsu016P8G/0zQ==
+"@fontsource/caveat@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/caveat/-/caveat-6.0.1.tgz#6a7dcc7e68f375b1ca6fdf698a8608c2e4aed0d0"
+  integrity sha512-0PrZRH4CLrUEo4xCzqQK8xIRxY+zl7ZrJiN4y117TvqEDR2ft2VmHoFgqaw0BoFvw/P8K0MeXi3gCcx9i2ubeA==
 
 "@humanfs/core@^0.19.2":
   version "0.19.2"

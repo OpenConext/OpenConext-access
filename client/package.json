@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource/caveat": "^6.0.0",
+    "@fontsource/caveat": "^6.0.1",
     "@phosphor-icons/react": "^2.1.10",
     "@surfnet/curve-react": "^6.1.0",
     "chart.js": "^4.6.4",
