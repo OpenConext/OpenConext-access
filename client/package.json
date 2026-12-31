@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource/caveat": "^6.0.0",
+    "@fontsource/caveat": "^6.0.1",
     "@phosphor-icons/react": "^2.1.10",
     "@surfnet/curve-react": "^6.1.0",
     "chart.js": "^4.6.4",
@@ -33,7 +33,7 @@
     "follow-redirects": "^1.16.3",
     "html2canvas-pro": "^2.7.0",
     "i18n-js": "^4.5.4",
-    "isomorphic-dompurify": "4.10.0",
+    "isomorphic-dompurify": "4.11.0",
     "js-cookie": "^3.0.8",
     "js-yaml": "^5.6.1",
     "jsondiffpatch": "^0.7.7",

@@ -404,10 +404,10 @@
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.13.tgz#ddb77625ae341489dbb7ec477889fe340974fbbb"
   integrity sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==
 
-"@fontsource/caveat@^6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@fontsource/caveat/-/caveat-6.0.0.tgz#84b4a594837f7356a1dd91e415c71c3e45ca7ef8"
-  integrity sha512-F2+7r93mjaowUUAqIDzuvBhBnp58Tfu1HXWZVerpLK+f5qehEAUOVgeZuIqDxPvfQw2gVgDRUFsu016P8G/0zQ==
+"@fontsource/caveat@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/caveat/-/caveat-6.0.1.tgz#6a7dcc7e68f375b1ca6fdf698a8608c2e4aed0d0"
+  integrity sha512-0PrZRH4CLrUEo4xCzqQK8xIRxY+zl7ZrJiN4y117TvqEDR2ft2VmHoFgqaw0BoFvw/P8K0MeXi3gCcx9i2ubeA==
 
 "@humanfs/core@^0.19.2":
   version "0.19.2"
@@ -1773,7 +1773,7 @@ dom-helpers@^5.0.1:
     "@babel/runtime" "^7.8.7"
     csstype "^3.0.2"
 
-dompurify@3.5.2, dompurify@^3.5.1:
+dompurify@3.5.2, dompurify@^3.5.2:
   version "3.5.2"
   resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.5.2.tgz#073edeb7f76f6d6ad5a3a0c55acfb11efe5cf27e"
   integrity sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==
@@ -2757,13 +2757,13 @@ isexe@^2.0.0:
   resolved "https://registry.yarnpkg.com/isexe/-/isexe-2.0.0.tgz#e8fbf374dc556ff8947a10dcb0572d633f2cfa10"
   integrity sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==
 
-isomorphic-dompurify@4.10.0:
-  version "4.10.0"
-  resolved "https://registry.yarnpkg.com/isomorphic-dompurify/-/isomorphic-dompurify-4.10.0.tgz#ba8a14a34cc1e9d0d2f0b47be70157fe3967952e"
-  integrity sha512-MBjPsm6nXPjhsKevHmS4f4QewSrplcjJbBEXG96rb//NSMSGoBqKcFAaC3E66BL86qMIppLwA9evMCE3Dw+CCA==
+isomorphic-dompurify@4.11.0:
+  version "4.11.0"
+  resolved "https://registry.yarnpkg.com/isomorphic-dompurify/-/isomorphic-dompurify-4.11.0.tgz#e2083598317619ed6e210510e39e8076591b858c"
+  integrity sha512-XFncjvRkzCsbnb7I0bPbvjgRTrnmI9BqX/nFkhHHYe1o82YY2ILI4dcbeYhcdvduc9quiDf2GpEckiGR8AwM5w==
   dependencies:
-    dompurify "^3.5.1"
-    jsdom "^31.0.1"
+    dompurify "^3.5.2"
+    jsdom "^31.3.0"
 
 iterator.prototype@^1.1.5:
   version "1.1.5"
@@ -2799,7 +2799,7 @@ js-yaml@^4.1.0, js-yaml@^5.2.3, js-yaml@^5.6.1:
   dependencies:
     argparse "^3.0.3"
 
-jsdom@^31.0.1:
+jsdom@^31.3.0:
   version "31.3.0"
   resolved "https://registry.yarnpkg.com/jsdom/-/jsdom-31.3.0.tgz#a356dd94a343d959be247566db45c26e3b459aa5"
   integrity sha512-hyf2HAV7ephSEDFJmJDEgNqPb303dTULcAgSJWnbNMzSd1Rcaj/CNZ6NUKnA3b59WvlMnq4jufTJ1x9TNY1fmQ==
